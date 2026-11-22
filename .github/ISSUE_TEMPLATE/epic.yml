@@ -1,0 +1,19 @@
+name: Epic
+description: High-level feature module containing sub-tasks and requirements
+title: "[EPIC]: "
+labels: ["epic"]
+projects: ["nat-ax/3"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template to define a high-level feature. Break it down into sub-tasks.
+
+  - type: textarea
+    id: overview
+    attributes:
+      label: Epic Overview
+      description: Provide high-level overview of this epic and why it is needed.
+      placeholder: "..."
+    validations:
+      required: true
