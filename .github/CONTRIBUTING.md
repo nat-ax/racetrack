@@ -37,7 +37,7 @@ You can report a bug by opening an issue using **Bug Report** template.
 Keep pull requests small and focused on one feature or fix.
 
 1. Run `npm test` and `npm run format:check` locally. Fix any failures before opening the PR.
-2. Update `AI_LOG.md` once when opening the PR. For AI-assisted work, add short, numbered entries explaining what you asked, what you kept, and what you changed or rejected and why. For a PR without AI assistance, record `No AI used`.
+2. Update your own log under `ai-logs/` once when opening the PR. For AI-assisted work, add short, numbered entries explaining what you asked, what you kept, and what you changed or rejected and why. For a PR without AI assistance, record `No AI used`.
 3. Open the PR against `main`. Summarize what changed, why, and how you verified it.
 4. Confirm that GitHub Actions passes. Read the AI review and address any actionable findings.
 5. Request review from at least one teammate and address their feedback.
