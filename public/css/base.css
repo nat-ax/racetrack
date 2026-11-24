@@ -1,0 +1,40 @@
+:root {
+  --bg-color: white;
+  --text-color: #16132b;
+  --accent-color: #bd0074;
+  --primary-color: #6128e5;
+  --secondary-color: #1f46c7;
+}
+
+@font-face {
+  font-family: "Driftline";
+  src: url("/fonts/Driftline.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("/fonts/BarlowSemiCondensed-ExtraBoldItalic.woff2") format("woff2");
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 100vw;
+  height: 100vh;
+}
+
+h1 {
+  color: var(--text-color);
+  font-family: "Driftline", "Barlow Semi Condensed", system-ui, sans-serif;
+  font-weight: 400;
+  padding-inline: 0.2em;
+  text-align: center;
+}
