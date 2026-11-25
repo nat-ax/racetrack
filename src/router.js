@@ -10,4 +10,8 @@ pageRouter.get("/", (_req, res) => {
   });
 });
 
+pageRouter.get("/front-desk", (_req, res) => {
+  res.sendFile("/front-desk.html", { root: "pages" });
+});
+
 export default pageRouter;
