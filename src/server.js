@@ -29,4 +29,3 @@ server.listen(port, () => {
     styleText("green", `Server running at http://localhost:${port}\n`),
   );
 });
-

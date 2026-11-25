@@ -31,9 +31,9 @@ for (const session of sessions) {
   sessionList.append(item);
 }
 
-function renderDrivers(session){
+function renderDrivers(session) {
   driversHeading.textContent = `Drivers — ${session.name}`;
-  driverList.replaceChildren()
+  driverList.replaceChildren();
   for (const driver of session.drivers) {
     const item = document.createElement("li");
     item.textContent = `${driver.name} · Car ${driver.carNumber}`;
@@ -41,6 +41,4 @@ function renderDrivers(session){
   }
 }
 
-renderDrivers(sessions[0])
-
-
+renderDrivers(sessions[0]);
