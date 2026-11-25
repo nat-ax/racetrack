@@ -1,0 +1,48 @@
+.leader-board {
+  width: 90%;
+  margin: 0 auto;
+  padding: 2rem 0;
+}
+
+.leader-board-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.race-status {
+  display: flex;
+  justify-content: space-between;
+  margin: 2rem 0;
+}
+
+.race-timer p,
+.race-mode p {
+  font-size: 3rem;
+  font-weight: bold;
+  margin: 0;
+}
+
+.race-results table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.5rem;
+}
+
+.race-results th,
+.race-results td {
+  padding: 1rem;
+  text-align: left;
+  border-bottom: 1px solid #ccc;
+}
+
+.race-results th {
+  background-color: #16132b;
+  color: white;
+}
+
+#fullscreen-button {
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+  cursor: pointer;
+}

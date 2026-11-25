@@ -5,10 +5,97 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Leader Board | Beachside Racetrack</title>
     <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/leader-board.css" />
   </head>
   <body>
-    <main>
-      <h1>Leader Board</h1>
+    <main class="leader-board">
+      <header class="leader-board-header">
+        <h1>Leader Board</h1>
+      </header>
+
+      <section class="race-status" aria-label="Race status">
+        <div class="race-timer">
+          <h2>Remaining time</h2>
+          <p id="race-timer">10:00</p>
+        </div>
+
+        <div class="race-mode">
+          <h2>Race mode</h2>
+          <p id="race-mode">Safe</p>
+        </div>
+      </section>
+
+      <section class="race-results" aria-label="Race results">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Position</th>
+              <th scope="col">Car</th>
+              <th scope="col">Driver</th>
+              <th scope="col">Fastest lap</th>
+              <th scope="col">Current lap</th>
+            </tr>
+          </thead>
+          <tbody id="leader-board-body"><tbody id="leader-board-body">
+  <tr>
+    <td>1</td>
+    <td>3</td>
+    <td>Alex Morgan</td>
+    <td>00:42.351</td>
+    <td>5</td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td>7</td>
+    <td>Emma Wilson</td>
+    <td>00:43.128</td>
+    <td>5</td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td>1</td>
+    <td>Daniel Smith</td>
+    <td>00:44.612</td>
+    <td>4</td>
+  </tr>
+  <tr>
+    <td>4</td>
+    <td>5</td>
+    <td>Sarah Johnson</td>
+    <td>00:45.203</td>
+    <td>4</td>
+  </tr>
+  <tr>
+    <td>5</td>
+    <td>2</td>
+    <td>James Brown</td>
+    <td>00:46.820</td>
+    <td>3</td>
+  </tr>
+  <tr>
+    <td>6</td>
+    <td>8</td>
+    <td>Oliver Taylor</td>
+    <td>00:47.104</td>
+    <td>3</td>
+  </tr>
+  <tr>
+    <td>7</td>
+    <td>4</td>
+    <td>Lucas Anderson</td>
+    <td>—</td>
+    <td>1</td>
+  </tr>
+  <tr>
+    <td>8</td>
+    <td>6</td>
+    <td>Mia Thomas</td>
+    <td>—</td>
+    <td>0</td>
+  </tr>
+</tbody></tbody>
+        </table>
+      </section>
     </main>
   </body>
 </html>
