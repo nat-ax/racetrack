@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{title}} - Beachside Racetrack</title>
+    <link rel="stylesheet" href="/css/base.css" />
+    {{#if css}}
+    <link rel="stylesheet" href="{{css}}" />
+    {{/if}}
+    <script src="/socket.io/socket.io.js" defer></script>
+    {{#if script}}
+    <script src="{{script}}" defer></script>
+    {{/if}}
+  </head>
+  <body id="app">
+    {{{body}}}
+  </body>
+</html>
