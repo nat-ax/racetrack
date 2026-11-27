@@ -7,3 +7,4 @@ fullscreenButton.addEventListener("click", async () => {
     await document.exitFullscreen();
   }
 });
+// const tableBody = document.getElementById("leader-board-body"); for later

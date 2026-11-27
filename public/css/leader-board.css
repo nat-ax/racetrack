@@ -46,3 +46,17 @@
   font-size: 1rem;
   cursor: pointer;
 }
+@media (max-height: 750px) {
+  .leader-board {
+    padding: 1rem 0;
+  }
+
+  .race-status {
+    margin: 1rem 0;
+  }
+
+  .race-results th,
+  .race-results td {
+    padding: 0.6rem 1rem;
+  }
+}
