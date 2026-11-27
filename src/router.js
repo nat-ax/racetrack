@@ -11,7 +11,11 @@ pageRouter.get("/", (_req, res) => {
 });
 
 pageRouter.get("/front-desk", (_req, res) => {
-  res.sendFile("/front-desk.html", { root: "pages" });
+  res.render("front-desk", { 
+    title: "Front Desk",
+    css: "/css/front-desk.css",
+    script: "/js/front-desk.js",
+   });
 });
 
 export default pageRouter;
