@@ -15,7 +15,7 @@
 ## 3. Sessions management
 
 - **Asked:** - Help to find bugs.
-- **Kept:** - removeButton.addEventListener("click", () => , 
-            const addButton = ducument.getElementById("add-session");
-- **Changed or rejected:** - removeButton.addEventListener("click", (session) => , 
-            addButton = getElementById("add-session");
+- **Kept:** - removeButton.addEventListener("click", () => ,
+  const addButton = ducument.getElementById("add-session");
+- **Changed or rejected:** - removeButton.addEventListener("click", (session) => ,
+  addButton = getElementById("add-session");

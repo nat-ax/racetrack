@@ -5,7 +5,7 @@ import { enabledStaffInterfaces } from "./interfaces.js";
 //example data
 let upcomingSessions = [
   {
-    id:1,
+    id: 1,
     name: "Race 1",
     drivers: [
       { name: "Nati", carNumber: 1 },
@@ -13,7 +13,7 @@ let upcomingSessions = [
     ],
   },
   {
-    id:2,
+    id: 2,
     name: "Race 2",
     drivers: [{ name: "Wei", carNumber: 3 }],
   },
@@ -51,14 +51,15 @@ export function wireSockets(server) {
           namespace.emit("sessions:upcoming", upcomingSessions);
         });
         socket.on("sessions:remove", (sessionId) => {
-          const index = upcomingSessions.findIndex((session) => session.id === sessionId);
-          if (index===-1){
-            return
+          const index = upcomingSessions.findIndex(
+            (session) => session.id === sessionId,
+          );
+          if (index === -1) {
+            return;
           }
-          upcomingSessions.splice(index, 1)
-          namespace.emit("sessions:upcoming", upcomingSessions)
-        });   
-
+          upcomingSessions.splice(index, 1);
+          namespace.emit("sessions:upcoming", upcomingSessions);
+        });
       });
     }
   }
