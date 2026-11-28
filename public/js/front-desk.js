@@ -1,5 +1,10 @@
 import { staffSocket } from "./auth.js";
 
+const addButton = document.getElementById("add-session")
+addButton.addEventListener("click", () => {
+    staffSocket.emit("sessions:create")
+});
+
 staffSocket.on("sessions:upcoming", (sessions) => {
   renderSessions(sessions);
 });
@@ -20,7 +25,16 @@ function renderSessions(sessions) {
       renderDrivers(session);
     });
 
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.textContent = "Remove"
+
+    removeButton.addEventListener("click", () => {
+      staffSocket.emit("sessions:remove", session.id);
+    });
+
     item.append(button);
+    item.append(removeButton)
     sessionList.append(item);
   }
 
