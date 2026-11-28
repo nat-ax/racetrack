@@ -17,5 +17,11 @@ pageRouter.get("/front-desk", (_req, res) => {
     script: "/js/front-desk.js",
   });
 });
-
+pageRouter.get("/leader-board", (_req, res) => {
+  res.render("leader-board", {
+    title: "Leader Board",
+    css: "/css/leader-board.css",
+    script: "/js/leader-board.js",
+  });
+});
 export default pageRouter;
