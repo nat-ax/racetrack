@@ -5,3 +5,15 @@
 - **Asked** — Add initial CSS, HTML, JS animation.
 - **Kept** — HTML, JS animation.
 - **Changed or rejected** — I simplified the CSS.
+
+## 2. Validate access keys in env
+
+- **Asked** — Move access key validation into a separate function. Add function description.
+- **Kept** — The function with description.
+- **Changed or rejected** — Moved validation into `src/access-keys.js` to keep `server.js` easy to read. Refactor the function and description.
+
+## 3. Wire Socket.IO, add Handlebars and refactor templates.
+
+- **Asked** — Add template engine. Add function description
+- **Kept** — Handlebars engine, description.
+- **Changed or rejected** — Refactor templates.

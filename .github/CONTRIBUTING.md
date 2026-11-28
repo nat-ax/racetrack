@@ -21,6 +21,7 @@ You can report a bug by opening an issue using **Bug Report** template.
 
 ## Commands and Usage
 
+- Use Node.js `22.23.5`. With nvm, run `nvm install 22.23.5` to install it and `nvm use 22.23.5` to select it in a new terminal.
 - Run `npm ci` from the repository root to install dependencies from `package-lock.json`. Commit the updated lockfile when dependencies change.
 - For local server runs, set `FRONT_DESK_KEY`, `RACE_CONTROL_KEY`, and `LAP_TRACKER_KEY` in your shell or in a root `.env` file. Use a distinct local value for each key and keep access keys out of Git.
 

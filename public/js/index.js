@@ -1,3 +1,9 @@
+const socket = io({ transports: ["websocket"] });
+
+socket.on("server:ready", (message) => {
+  console.log(message);
+});
+
 const title = document.querySelector("h1");
 
 if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
