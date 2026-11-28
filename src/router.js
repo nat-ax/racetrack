@@ -22,7 +22,7 @@ for (const { endpoint, title, view, css, script } of enabledStaffInterfaces) {
       requiresAuth: true,
     });
   });
-});
+}
 
 pageRouter.get("/leader-board", (_req, res) => {
   res.render("leader-board", {
@@ -31,4 +31,5 @@ pageRouter.get("/leader-board", (_req, res) => {
     script: "/js/leader-board.js",
   });
 });
+
 export default pageRouter;

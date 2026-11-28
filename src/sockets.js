@@ -1,6 +1,6 @@
 import { Server } from "socket.io";
 
-import { staffInterfaces } from "./interfaces.js";
+import { enabledStaffInterfaces } from "./interfaces.js";
 
 /**
  * Attaches Socket.IO with a public connection and protected staff namespaces.
@@ -15,7 +15,7 @@ export function wireSockets(server) {
     socket.emit("server:ready", "Connected to the Racetrack server");
   });
 
-  for (const { endpoint, keyName } of staffInterfaces) {
+  for (const { endpoint, keyName } of enabledStaffInterfaces) {
     registerStaffConnection(io, endpoint, keyName);
   }
 
