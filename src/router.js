@@ -18,6 +18,10 @@ pageRouter.get("/front-desk", (_req, res) => {
   });
 });
 pageRouter.get("/leader-board", (_req, res) => {
-  res.sendFile("leader-board.html", { root: "pages" });
+  res.render("leader-board", {
+    title: "Leader Board",
+    css: "/css/leader-board.css",
+    script: "/js/leader-board.js",
+  });
 });
 export default pageRouter;
