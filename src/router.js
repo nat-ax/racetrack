@@ -1,5 +1,7 @@
 import express from "express";
 
+import { enabledStaffInterfaces } from "./interfaces.js";
+
 const pageRouter = express.Router();
 
 pageRouter.get("/", (_req, res) => {
@@ -10,12 +12,16 @@ pageRouter.get("/", (_req, res) => {
   });
 });
 
-pageRouter.get("/front-desk", (_req, res) => {
-  res.render("front-desk", {
-    title: "Front Desk",
-    css: "/css/front-desk.css",
-    script: "/js/front-desk.js",
+for (const { endpoint, title, view, css, script } of enabledStaffInterfaces) {
+  pageRouter.get(endpoint, (_req, res) => {
+    res.render(view, {
+      title,
+      endpoint,
+      css,
+      script,
+      requiresAuth: true,
+    });
   });
-});
+}
 
 export default pageRouter;

@@ -1,0 +1,17 @@
+<main class="auth" id="auth-view">
+  <h1>{{title}}</h1>
+
+  <form id="auth-form" data-namespace="{{endpoint}}">
+    <label for="auth-key">Access key</label>
+    <input
+      id="auth-key"
+      type="password"
+      placeholder="Enter access key ..."
+      autocomplete="off"
+      required
+    />
+    <button type="submit">Unlock</button>
+  </form>
+
+  <p id="auth-status" role="status"></p>
+</main>
