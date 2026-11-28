@@ -1,4 +1,6 @@
-const requiredKeys = ["FRONT_DESK_KEY", "RACE_CONTROL_KEY", "LAP_TRACKER_KEY"];
+import { staffInterfaces } from "./interfaces.js";
+
+const requiredKeys = staffInterfaces.map(({ keyName }) => keyName);
 
 /**
  * Checks that required access keys are defined as enviroment variables and has a distinct values.

@@ -1,0 +1,29 @@
+.auth:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 24rem);
+  place-content: center;
+  gap: 1rem;
+  min-height: 100%;
+  padding: 1rem;
+  color: var(--text-color);
+  font-family: system-ui, sans-serif;
+}
+
+#auth-form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+#auth-form input,
+#auth-form button {
+  padding: 0.5rem;
+  font: inherit;
+}
+
+#auth-status {
+  min-height: 1.5em;
+}
+
+#staff-screen:not([hidden]) {
+  display: contents;
+}

@@ -17,3 +17,9 @@
 - **Asked** — Add template engine. Add function description
 - **Kept** — Handlebars engine, description.
 - **Changed or rejected** — Refactor templates.
+
+## 4. Staff authorization.
+
+- **Asked** — Add auth html and css. Connect auth partial with staff screens. Update functions descriptions.
+- **Kept** — Auth html and css. Functions descriptions.
+- **Changed or rejected** — Refactor auth integration to the staff screens.

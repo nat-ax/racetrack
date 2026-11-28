@@ -1,8 +1,11 @@
 import { Server } from "socket.io";
 
+import { enabledStaffInterfaces } from "./interfaces.js";
+
 /**
- * Attaches Socket.IO and sends a readiness event to public clients on connect.
+ * Attaches Socket.IO with a public connection and protected staff namespaces.
  * @param {import("node:http").Server} server - The HTTP server shared with Express.
+ * @returns {import("socket.io").Server} The attached Socket.IO server.
  */
 export function wireSockets(server) {
   const io = new Server(server, { transports: ["websocket"] });
@@ -11,6 +14,12 @@ export function wireSockets(server) {
     console.log("Client connected:", socket.id);
     socket.emit("server:ready", "Connected to the Racetrack server");
   });
+
+  for (const { endpoint, keyName } of enabledStaffInterfaces) {
+    registerStaffConnection(io, endpoint, keyName);
+  }
+
+  return io;
 }
 
 /**
@@ -35,6 +44,10 @@ function registerStaffConnection(io, endpoint, keyName) {
     setTimeout(() => {
       next(new Error("Incorrect access key. Try again."));
     }, 500);
+  });
+
+  namespace.on("connection", (socket) => {
+    console.log(`Staff connected (${endpoint}):`, socket.id);
   });
 
   return namespace;
