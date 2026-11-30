@@ -10,7 +10,15 @@ export const staffInterfaces = [
   { keyName: "RACE_CONTROL_KEY" },
   { keyName: "LAP_TRACKER_KEY" },
 ];
-
+export const publicInterfaces = [
+  {
+    endpoint: "/leader-board",
+    title: "Leader Board",
+    view: "leader-board",
+    css: "/css/leader-board.css",
+    script: "/js/leader-board.js",
+  },
+];
 export const enabledStaffInterfaces = staffInterfaces.filter(
   ({ endpoint }) => endpoint,
 );
