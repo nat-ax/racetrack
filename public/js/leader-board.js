@@ -92,8 +92,6 @@ function renderLeaderboard(drivers) {
   });
 }
 
-
-
 // when Race Controller starts race this will triggered
 // I thought about using setinterval here when I get race start but there are
 // scenarios where the race can be paused or stopped or interrupted
@@ -108,7 +106,7 @@ function renderCountdown(remainingSeconds) {
 //   renderCountdown(remainingSeconds);
 // });
 
-// TODO: should I do string check / only hazard safe danger and finish? 
+// TODO: should I do string check / only hazard safe danger and finish?
 function renderRaceMode(mode) {
   raceMode.textContent = mode.toLowerCase();
   raceMode.dataset.mode = mode.toLowerCase();
