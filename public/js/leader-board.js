@@ -3,6 +3,7 @@ import { socket } from "./public-socket.js";
 const fullscreenButton = document.getElementById("fullscreen-button");
 const raceTimer = document.getElementById("race-timer");
 const tableBody = document.getElementById("leader-board-body"); //for later
+const raceMode = document.getElementById("race-mode");
 
 fullscreenButton.addEventListener("click", async () => {
   if (!document.fullscreenElement) {
@@ -91,9 +92,7 @@ function renderLeaderboard(drivers) {
   });
 }
 
-// socket.on("race:timer", (remainingSeconds) => {
-//   renderCountdown(remainingSeconds);
-// });
+
 
 // when Race Controller starts race this will triggered
 // I thought about using setinterval here when I get race start but there are
@@ -105,7 +104,22 @@ function renderCountdown(remainingSeconds) {
 
   raceTimer.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
+// socket.on("race:timer", (remainingSeconds) => {
+//   renderCountdown(remainingSeconds);
+// });
+
+// TODO: should I do string check / only hazard safe danger and finish? 
+function renderRaceMode(mode) {
+  raceMode.textContent = mode.toLowerCase();
+  raceMode.dataset.mode = mode.toLowerCase();
+}
+// socket.on("race:mode", (mode) => {
+//   renderRaceMode(mode);
+// });
+
 // TODO: Remove mock rendering when live race data is available.
 renderLeaderboard(mockDrivers);
 
 renderCountdown(59);
+
+renderRaceMode("Danger");

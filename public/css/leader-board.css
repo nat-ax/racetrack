@@ -60,3 +60,28 @@
     padding: 0.6rem 1rem;
   }
 }
+#race-mode {
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  text-align: center;
+}
+
+#race-mode[data-mode="safe"] {
+  background-color: green;
+  color: white;
+}
+
+#race-mode[data-mode="hazard"] {
+  background-color: yellow;
+  color: black;
+}
+
+#race-mode[data-mode="danger"] {
+  background-color: red;
+  color: white;
+}
+
+#race-mode[data-mode="finish"] {
+  background-color: black;
+  color: white;
+}
