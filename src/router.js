@@ -32,4 +32,12 @@ pageRouter.get("/leader-board", (_req, res) => {
   });
 });
 
+//TODO: I will make this also interface under the public interface after the merge
+pageRouter.get("/race-flags", (_req, res) => {
+  res.render("race-flags", {
+    title: "Race Flag",
+    css: "/css/race-flags.css",
+    script: "/js/race-flags.js",
+  });
+});
 export default pageRouter;

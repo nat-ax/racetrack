@@ -1,0 +1,33 @@
+#race-flag {
+  position: fixed;
+  inset: 0;
+}
+
+#race-flag[data-mode="safe"] {
+  background-color: green;
+}
+
+#race-flag[data-mode="hazard"] {
+  background-color: yellow;
+}
+
+#race-flag[data-mode="danger"] {
+  background-color: red;
+}
+
+#race-flag[data-mode="finish"] {
+  background: conic-gradient(black 25%, white 0 50%, black 0 75%, white 0) 0 0 /
+    20vmin 20vmin;
+}
+
+#fullscreen-button {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+
+:fullscreen #fullscreen-button {
+  display: none;
+}
