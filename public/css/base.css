@@ -1,9 +1,23 @@
 :root {
-  --bg-color: white;
-  --text-color: #16132b;
-  --accent-color: #bd0074;
-  --primary-color: #6128e5;
-  --secondary-color: #1f46c7;
+  color-scheme: dark;
+
+  --bg-color: #080808;
+  --surface-color: #131313;
+  --surface-raised-color: #1d1d1d;
+  --border-color: #2d2d2d;
+
+  --text-color: #f3f3f3;
+  --text-muted-color: #bcbcbc;
+  --primary-color: #b72c38;
+  --accent-color: #ed6d78;
+  --secondary-color: var(--text-muted-color);
+
+  --safe-color: #15803d;
+  --hazard-color: #facc15;
+  --danger-color: #dc2626;
+  --finish-color: #f3f3f3;
+
+  --error-color: var(--danger-color);
 }
 
 @font-face {
@@ -29,6 +43,8 @@
 body {
   width: 100vw;
   height: 100vh;
+  background-color: var(--bg-color);
+  color: var(--text-color);
 }
 
 h1 {

@@ -23,3 +23,9 @@
 - **Asked** — Add auth html and css. Connect auth partial with staff screens. Update functions descriptions.
 - **Kept** — Auth html and css. Functions descriptions.
 - **Changed or rejected** — Refactor auth integration to the staff screens.
+
+## 5. Race Control interface.
+
+- **Asked** — Add Race Control html and css. Add time formatter.
+- **Kept** — Formatter, html structure and css.
+- **Changed or rejected** — Refactored html and css according to the mockup.
