@@ -1,4 +1,8 @@
+import { socket } from "./public-socket.js";
+
 const fullscreenButton = document.getElementById("fullscreen-button");
+const raceTimer = document.getElementById("race-timer");
+const tableBody = document.getElementById("leader-board-body"); //for later
 
 fullscreenButton.addEventListener("click", async () => {
   if (!document.fullscreenElement) {
@@ -7,7 +11,6 @@ fullscreenButton.addEventListener("click", async () => {
     await document.exitFullscreen();
   }
 });
-import { socket } from "./public-socket.js";
 
 socket.on("server:ready", (message) => {
   console.log(message);
@@ -41,7 +44,6 @@ const mockDrivers = [
     currentLap: 1,
   },
 ];
-const tableBody = document.getElementById("leader-board-body"); //for later
 function formatLapTime(milliseconds) {
   if (milliseconds === null) {
     return "—";
@@ -88,4 +90,22 @@ function renderLeaderboard(drivers) {
     tableBody.appendChild(row);
   });
 }
+
+// socket.on("race:timer", (remainingSeconds) => {
+//   renderCountdown(remainingSeconds);
+// });
+
+// when Race Controller starts race this will triggered
+// I thought about using setinterval here when I get race start but there are
+// scenarios where the race can be paused or stopped or interrupted
+// or race can finish earlier than expected so I think it's better to get the remaining time from the server
+function renderCountdown(remainingSeconds) {
+  const minutes = Math.floor(remainingSeconds / 60);
+  const seconds = remainingSeconds % 60;
+
+  raceTimer.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+// TODO: Remove mock rendering when live race data is available.
 renderLeaderboard(mockDrivers);
+
+renderCountdown(59);
