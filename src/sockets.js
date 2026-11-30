@@ -22,7 +22,6 @@ const upcomingSessions = [
  * @param {import("node:http").Server} server - The HTTP server shared with Express.
  * @returns {import("socket.io").Server} The attached Socket.IO server.
  */
-
 export function wireSockets(server) {
   const io = new Server(server, { transports: ["websocket"] });
 
