@@ -2,12 +2,6 @@ import { Server } from "socket.io";
 
 import { enabledStaffInterfaces } from "./interfaces.js";
 
-/**
- * Attaches Socket.IO with a public connection and protected staff namespaces.
- * @param {import("node:http").Server} server - The HTTP server shared with Express.
- * @returns {import("socket.io").Server} The attached Socket.IO server.
- */
-
 //example data
 const upcomingSessions = [
   {
@@ -22,6 +16,12 @@ const upcomingSessions = [
     drivers: [{ name: "Wei", carNumber: 3 }],
   },
 ];
+
+/**
+ * Attaches Socket.IO with a public connection and protected staff namespaces.
+ * @param {import("node:http").Server} server - The HTTP server shared with Express.
+ * @returns {import("socket.io").Server} The attached Socket.IO server.
+ */
 
 export function wireSockets(server) {
   const io = new Server(server, { transports: ["websocket"] });
