@@ -36,3 +36,9 @@
 - **Asked:** Fix delayed save replies clearing a newer draft, reorganize `front-desk.js`.
 - **Kept:** The server echo each save's request ID and limited form resets to replies that match the current draft.
 - **Changed or rejected:** Keep the content unchanged.
+
+## 7. Prevent repeat driver form submissions
+
+- **Asked:** Fix double-clicking Add Driver and explain how a reply clears the pending request.
+- **Kept:** The form revision check and the server's same-session duplicate-name validation.
+- **Changed or rejected:** Tracked the pending request ID so repeated submits of the same draft are ignored while staff can still type and submit a new draft. Added the ID to save errors so a reply can release its own pending state without changing a newer draft.

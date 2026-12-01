@@ -39,6 +39,13 @@ export function wireSockets(server) {
 
     if (endpoint === "/front-desk") {
       namespace.on("connection", (socket) => {
+        const emitDriverSaveError = (request, message) => {
+          socket.emit("drivers:save-error", {
+            requestId: request?.requestId,
+            message,
+          });
+        };
+
         socket.emit("sessions:upcoming", upcomingSessions);
         socket.on("sessions:create", () => {
           upcomingSessions.push({
@@ -63,7 +70,7 @@ export function wireSockets(server) {
         });
         socket.on("drivers:rename", (request) => {
           if (typeof request?.name !== "string" || request.name.trim() === "") {
-            socket.emit("drivers:error", "Enter a valid driver name.");
+            emitDriverSaveError(request, "Enter a valid driver name.");
             return;
           }
           const name = request.name.trim();
@@ -71,8 +78,8 @@ export function wireSockets(server) {
             (session) => session.id === request.sessionId,
           );
           if (!session) {
-            socket.emit(
-              "drivers:error",
+            emitDriverSaveError(
+              request,
               "This session is no longer available.",
             );
             return;
@@ -81,7 +88,7 @@ export function wireSockets(server) {
             (driver) => driver.id === request.driverId,
           );
           if (!driver) {
-            socket.emit("drivers:error", "This driver doesn't exist");
+            emitDriverSaveError(request, "This driver doesn't exist");
             return;
           }
           const nameTaken = session.drivers.some(
@@ -90,7 +97,7 @@ export function wireSockets(server) {
               other.name.toLowerCase() === name.toLowerCase(),
           );
           if (nameTaken) {
-            socket.emit("drivers:error", "This driver exists already");
+            emitDriverSaveError(request, "This driver exists already");
             return;
           }
 
@@ -100,7 +107,7 @@ export function wireSockets(server) {
         });
         socket.on("drivers:add", (request) => {
           if (typeof request?.name !== "string" || request.name.trim() === "") {
-            socket.emit("drivers:error", "Enter a driver name.");
+            emitDriverSaveError(request, "Enter a driver name.");
             return;
           }
 
@@ -109,8 +116,8 @@ export function wireSockets(server) {
             (session) => session.id === request.sessionId,
           );
           if (!session) {
-            socket.emit(
-              "drivers:error",
+            emitDriverSaveError(
+              request,
               "This session is no longer available.",
             );
             return;
@@ -121,15 +128,15 @@ export function wireSockets(server) {
           );
 
           if (nameExists) {
-            socket.emit(
-              "drivers:error",
+            emitDriverSaveError(
+              request,
               "This driver name is already in the session.",
             );
             return;
           }
 
           if (session.drivers.length >= 8) {
-            socket.emit("drivers:error", "This session already has 8 drivers.");
+            emitDriverSaveError(request, "This session already has 8 drivers.");
             return;
           }
 

@@ -11,8 +11,9 @@ const driverError = document.getElementById("driver-error");
 
 let selectedSessionId = null;
 let editingDriverId = null;
-// Only a reply for the current form revision can clear the draft.
+// Only a reply for the current form revision can update the form.
 let driverFormRevision = 0;
+let pendingDriverRequestId = null;
 
 addButton.addEventListener("click", () => {
   staffSocket.emit("sessions:create");
@@ -24,6 +25,9 @@ driverNameInput.addEventListener("input", () => {
 
 driverForm.addEventListener("submit", (event) => {
   event.preventDefault();
+  if (pendingDriverRequestId === driverFormRevision) {
+    return;
+  }
   driverError.textContent = "";
 
   const name = driverNameInput.value.trim();
@@ -43,6 +47,7 @@ driverForm.addEventListener("submit", (event) => {
     name,
     requestId: driverFormRevision,
   };
+  pendingDriverRequestId = request.requestId;
 
   if (editingDriverId !== null) {
     staffSocket.emit("drivers:rename", {
@@ -56,17 +61,35 @@ driverForm.addEventListener("submit", (event) => {
 });
 
 staffSocket.on("sessions:upcoming", renderSessions);
-staffSocket.on("drivers:error", (message) => {
-  driverError.textContent = message;
-  driverNameInput.focus();
-});
+staffSocket.on("drivers:error", showDriverError);
 staffSocket.on("drivers:renamed", handleDriverSaved);
 staffSocket.on("drivers:added", handleDriverSaved);
+staffSocket.on("drivers:save-error", ({ requestId, message }) => {
+  if (finishDriverRequest(requestId)) {
+    showDriverError(message);
+  }
+});
+staffSocket.on("disconnect", () => {
+  pendingDriverRequestId = null;
+});
 
 function handleDriverSaved(requestId) {
-  if (requestId === driverFormRevision) {
+  if (finishDriverRequest(requestId)) {
     resetDriverForm();
   }
+}
+
+function finishDriverRequest(requestId) {
+  if (requestId !== pendingDriverRequestId) {
+    return false;
+  }
+  pendingDriverRequestId = null;
+  return requestId === driverFormRevision;
+}
+
+function showDriverError(message) {
+  driverError.textContent = message;
+  driverNameInput.focus();
 }
 
 function resetDriverForm() {
