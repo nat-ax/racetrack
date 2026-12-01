@@ -8,6 +8,14 @@
 
 ## 2. Display upcoming sessions from the server
 
-- **Asked:** Move the example list to server, send sessions from server
-- **Kept:** Replaced the check against an empty string with `sessions.length === 0`
+- **Asked:** - Move the example list to server, send sessions from server
+- **Kept:** - Replaced the check against an empty string with `sessions.length === 0`
 - **Changed or rejected:**
+
+## 3. Sessions management
+
+- **Asked:** - Help to find bugs.
+- **Kept:** - removeButton.addEventListener("click", () => ,
+  const addButton = ducument.getElementById("add-session");
+- **Changed or rejected:** - removeButton.addEventListener("click", (session) => ,
+  addButton = getElementById("add-session");
