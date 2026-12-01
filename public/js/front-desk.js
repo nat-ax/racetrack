@@ -7,6 +7,7 @@ const driverList = document.getElementById("driver-list");
 const driverForm = document.getElementById("add-driver-form");
 const driverNameInput = document.getElementById("driver-name");
 const driverSubmitButton = driverForm.querySelector('button[type="submit"]');
+const cancelDriverEditButton = document.getElementById("cancel-driver-edit");
 const driverError = document.getElementById("driver-error");
 
 let selectedSessionId = null;
@@ -21,6 +22,11 @@ addButton.addEventListener("click", () => {
 
 driverNameInput.addEventListener("input", () => {
   driverFormRevision += 1;
+});
+
+cancelDriverEditButton.addEventListener("click", () => {
+  resetDriverForm();
+  driverNameInput.focus();
 });
 
 driverForm.addEventListener("submit", (event) => {
@@ -98,6 +104,7 @@ function resetDriverForm() {
   driverNameInput.value = "";
   driverError.textContent = "";
   driverSubmitButton.textContent = "Add Driver";
+  cancelDriverEditButton.hidden = true;
 }
 
 function renderSessions(sessions) {
@@ -164,6 +171,7 @@ function renderDrivers(session) {
       editingDriverId = driver.id;
       driverNameInput.value = driver.name;
       driverSubmitButton.textContent = "Save Name";
+      cancelDriverEditButton.hidden = false;
     });
 
     const removeDriverButton = document.createElement("button");

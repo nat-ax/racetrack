@@ -42,3 +42,9 @@
 - **Asked:** Fix double-clicking Add Driver and explain how a reply clears the pending request.
 - **Kept:** The form revision check and the server's same-session duplicate-name validation.
 - **Changed or rejected:** Tracked the pending request ID so repeated submits of the same draft are ignored while staff can still type and submit a new draft. Added the ID to save errors so a reply can release its own pending state without changing a newer draft.
+
+## 8. Cancel a driver rename
+
+- **Asked:** Add a Cancel button that appears when editing a driver and returns the form to Add Driver mode.
+- **Kept:** The shared form and its existing `resetDriverForm()` behavior.
+- **Changed or rejected:** Show Cancel in edit mode and hide it during reset. Reused the reset so staff can discard the draft and add a driver in the same race, with focus returned to the name field.
