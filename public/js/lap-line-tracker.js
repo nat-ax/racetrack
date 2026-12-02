@@ -18,7 +18,13 @@ for (const driver of sampleRace.drivers) {
 
   button.addEventListener("click", () => {
     crossingStatus.textContent = `Last crossing: Car ${driver.carNumber}`;
-    staffSocket.emit("laps:crossing", driver.carNumber);
+    staffSocket.emit("laps:crossing", driver.carNumber, (result) => {
+        const fastest =
+        result.fastestLapMs === null ? "—" : `${result.fastestLapMs} ms`;
+
+        crossingStatus.textContent =
+        `Car ${result.carNumber} · Lap ${result.currentLap} · Fastest: ${fastest}`;
+    });
   });
 
   carButtons.append(button);

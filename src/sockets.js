@@ -176,9 +176,42 @@ export function wireSockets(server) {
     }
 
     if (endpoint === "/lap-line-tracker") {
+      const lapStateByCar = new Map([
+        [1, { crossings: [], currentLap: 0, fastestLapMs: null }],
+        [2, { crossings: [], currentLap: 0, fastestLapMs: null }],
+      ]);
       namespace.on("connection", (socket) => {
-        socket.on("laps:crossing", (carNumber) => {
-          console.log("Lap-line crossing, car:", carNumber);
+        socket.on("laps:crossing", (carNumber, acknowledge) => {
+          const car = lapStateByCar.get(carNumber);
+          if (car === undefined) {
+            return;
+          }
+
+          const crossedAt = Date.now();
+          const previousCrossingAt = car.crossings.at(-1);
+          car.crossings.push(crossedAt);
+          car.currentLap = car.crossings.length;
+
+          let lapTimeMs = null;
+
+          if (previousCrossingAt !== undefined) {
+            lapTimeMs = crossedAt - previousCrossingAt;
+
+            if (car.fastestLapMs === null || lapTimeMs < car.fastestLapMs) {
+              car.fastestLapMs = lapTimeMs;
+            }
+          }
+
+          console.log(`Car ${carNumber}:`, {
+            currentLap: car.currentLap,
+            lapTimeMs,
+            fastestLapMs: car.fastestLapMs,
+          });
+          acknowledge?.({
+            carNumber,
+            currentLap: car.currentLap,
+            fastestLapMs: car.fastestLapMs,
+          });
         });
       });
     }
