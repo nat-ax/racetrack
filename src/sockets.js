@@ -21,6 +21,14 @@ let upcomingSessions = [
 let nextSessionNumber = 3;
 let nextDriverId = 4;
 
+const lapStateByCar = new Map([
+  [1, { driverName: "Nati", crossings: [], currentLap: 0, fastestLapMs: null }],
+  [
+    2,
+    { driverName: "Fatih", crossings: [], currentLap: 0, fastestLapMs: null },
+  ],
+]);
+
 /**
  * Attaches Socket.IO with a public connection and protected staff namespaces.
  * @param {import("node:http").Server} server - The HTTP server shared with Express.
@@ -32,6 +40,7 @@ export function wireSockets(server) {
   io.on("connection", (socket) => {
     console.log("Client connected:", socket.id);
     socket.emit("server:ready", "Connected to the Racetrack server");
+    socket.emit("laps:results", getLapResults());
   });
 
   for (const { endpoint, keyName } of enabledStaffInterfaces) {
@@ -176,10 +185,6 @@ export function wireSockets(server) {
     }
 
     if (endpoint === "/lap-line-tracker") {
-      const lapStateByCar = new Map([
-        [1, { crossings: [], currentLap: 0, fastestLapMs: null }],
-        [2, { crossings: [], currentLap: 0, fastestLapMs: null }],
-      ]);
       namespace.on("connection", (socket) => {
         socket.on("laps:crossing", (carNumber, acknowledge) => {
           const car = lapStateByCar.get(carNumber);
@@ -207,6 +212,7 @@ export function wireSockets(server) {
             lapTimeMs,
             fastestLapMs: car.fastestLapMs,
           });
+          io.emit("laps:results", getLapResults());
           acknowledge?.({
             carNumber,
             currentLap: car.currentLap,
@@ -249,4 +255,13 @@ function registerStaffConnection(io, endpoint, keyName) {
   });
 
   return namespace;
+}
+
+function getLapResults() {
+  return Array.from(lapStateByCar, ([carNumber, car]) => ({
+    carNumber,
+    driverName: car.driverName,
+    currentLap: car.currentLap,
+    fastestLapMs: car.fastestLapMs,
+  }));
 }

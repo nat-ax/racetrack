@@ -47,3 +47,9 @@
 - **Asked:** Add a Cancel button that appears when editing a driver and returns the form to Add Driver mode.
 - **Kept:** I accepted the implementation that shows Cancel in edit mode and calls `resetDriverForm()` when clicked. Returning focus to the name field lets staff start adding a driver in the same race.
 - **Changed or rejected:** No further changes or rejected suggestions were recorded for this fix.
+
+## 9. Publish lap results for the Leader Board
+
+- **Asked:** Show me how to send live lap results to the Leader Board and review the server-side changes.
+- **Kept:** I used `laps:results` to send the full results list on public connection and after each recorded crossing. This lets a display opened mid-race get the latest results immediately.
+- **Changed or rejected:** I limited this PR to publishing the results and deferred the suggested changes to `leader-board.js` because a teammate is implementing that page.
