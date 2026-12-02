@@ -1,0 +1,65 @@
+import {
+  createSession,
+  endSession,
+  getState,
+  removeSession,
+  setMode,
+  startRace,
+} from "./race-state.js";
+
+function registerFrontDeskHandlers(namespace) {
+  namespace.on("connection", (socket) => {
+    socket.emit("sessions:upcoming", getState().upcomingSessions);
+
+    socket.on("sessions:create", createSession);
+    socket.on("sessions:remove", removeSession);
+  });
+}
+
+function registerRaceControlHandlers(namespace) {
+  namespace.on("connection", (socket) => {
+    socket.emit("race:state", getState());
+
+    onCommand(socket, "race:start", (d) => startRace(d?.sessionId));
+    onCommand(socket, "race:mode", (d) => setMode(d?.sessionId, d?.mode));
+    onCommand(socket, "race:end", (d) => endSession(d?.sessionId));
+  });
+}
+
+/**
+ * Runs a command when the client sends it. Replies with the result if asked.
+ * @param {import("socket.io").Socket} socket - The connected staff socket.
+ * @param {string} commandName - The event name the client sends.
+ * @param {(data: *) => object} runCommand - Checks the client's data and returns
+ *   the result. Receives undefined if the client sends no data.
+ * @example
+ * onCommand(socket, "race:start", (data) => startRace(data?.sessionId));
+ */
+function onCommand(socket, commandName, runCommand) {
+  socket.on(commandName, (data, sendReply) => {
+    if (typeof data === "function") {
+      sendReply = data;
+      data = undefined;
+    }
+    const result = runCommand(data);
+    if (typeof sendReply === "function") {
+      sendReply(result);
+    }
+  });
+}
+
+/**
+ * Registers the Front Desk or Race Control connection handler by namespace name.
+ * Call once per staff namespace during server setup, after adding its access-key check.
+ * @param {import("socket.io").Namespace} namespace - The staff namespace returned by `io.of(endpoint)`.
+ */
+export function registerStaffHandlers(namespace) {
+  switch (namespace.name) {
+    case "/front-desk":
+      registerFrontDeskHandlers(namespace);
+      break;
+    case "/race-control":
+      registerRaceControlHandlers(namespace);
+      break;
+  }
+}
