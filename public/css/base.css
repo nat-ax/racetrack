@@ -83,10 +83,45 @@ h1 {
 }
 
 .site-banner-title {
+  inline-size: fit-content;
   font:
     400 var(--banner-title-size) / 1.1 "Driftline",
     system-ui,
     sans-serif;
+}
+
+@supports (background-clip: text) {
+  .site-banner-title {
+    background-image: linear-gradient(
+      100deg,
+      var(--text-color),
+      var(--primary-color),
+      var(--accent-color),
+      var(--secondary-color),
+      var(--text-color)
+    );
+    background-size: 200% 100%;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-banner-title {
+    animation: banner-title-gradient 7s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes banner-title-gradient {
+  from {
+    background-position: 0% 50%;
+    transform: translateY(0);
+  }
+
+  to {
+    background-position: 100% 50%;
+    transform: translateY(-0.35rem);
+  }
 }
 
 /* The visible page owns its heading in both staff and public views. */
