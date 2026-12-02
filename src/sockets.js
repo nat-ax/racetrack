@@ -2,6 +2,24 @@ import { Server } from "socket.io";
 
 import { enabledStaffInterfaces } from "./interfaces.js";
 
+//example data
+let upcomingSessions = [
+  {
+    id: 1,
+    name: "Race 1",
+    drivers: [
+      { name: "Nati", carNumber: 1 },
+      { name: "Fatih", carNumber: 2 },
+    ],
+  },
+  {
+    id: 2,
+    name: "Race 2",
+    drivers: [{ name: "Wei", carNumber: 3 }],
+  },
+];
+let nextSessionNumber = 3;
+
 /**
  * Attaches Socket.IO with a public connection and protected staff namespaces.
  * @param {import("node:http").Server} server - The HTTP server shared with Express.
@@ -16,7 +34,34 @@ export function wireSockets(server) {
   });
 
   for (const { endpoint, keyName } of enabledStaffInterfaces) {
-    registerStaffConnection(io, endpoint, keyName);
+    const namespace = registerStaffConnection(io, endpoint, keyName);
+
+    if (endpoint === "/front-desk") {
+      namespace.on("connection", (socket) => {
+        socket.emit("sessions:upcoming", upcomingSessions);
+        socket.on("sessions:create", () => {
+          upcomingSessions.push({
+            id: nextSessionNumber,
+            name: `Race ${nextSessionNumber}`,
+            drivers: [],
+          });
+
+          nextSessionNumber += 1;
+
+          namespace.emit("sessions:upcoming", upcomingSessions);
+        });
+        socket.on("sessions:remove", (sessionId) => {
+          const index = upcomingSessions.findIndex(
+            (session) => session.id === sessionId,
+          );
+          if (index === -1) {
+            return;
+          }
+          upcomingSessions.splice(index, 1);
+          namespace.emit("sessions:upcoming", upcomingSessions);
+        });
+      });
+    }
   }
 
   return io;

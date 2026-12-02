@@ -7,7 +7,14 @@ export const staffInterfaces = [
     css: "/css/front-desk.css",
     script: "/js/front-desk.js",
   },
-  { keyName: "RACE_CONTROL_KEY" },
+  {
+    endpoint: "/race-control",
+    title: "Race Control",
+    keyName: "RACE_CONTROL_KEY",
+    view: "race-control",
+    css: "/css/race-control.css",
+    script: "/js/race-control.js",
+  },
   { keyName: "LAP_TRACKER_KEY" },
 ];
 
