@@ -174,6 +174,14 @@ export function wireSockets(server) {
         });
       });
     }
+
+    if (endpoint === "/lap-line-tracker") {
+      namespace.on("connection", (socket) => {
+        socket.on("laps:crossing", (carNumber) => {
+          console.log("Lap-line crossing, car:", carNumber);
+        });
+      });
+    }
   }
 
   return io;
