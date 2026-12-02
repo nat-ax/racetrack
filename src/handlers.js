@@ -1,8 +1,11 @@
 import {
+  addDriver,
   createSession,
   endSession,
   getState,
+  removeDriver,
   removeSession,
+  renameDriver,
   setMode,
   startRace,
 } from "./race-state.js";
@@ -13,7 +16,31 @@ function registerFrontDeskHandlers(namespace) {
 
     socket.on("sessions:create", createSession);
     socket.on("sessions:remove", removeSession);
+    socket.on("drivers:add", (request) => {
+      replyToDriverSave(socket, request, "drivers:added", addDriver(request));
+    });
+    socket.on("drivers:rename", (request) => {
+      replyToDriverSave(
+        socket,
+        request,
+        "drivers:renamed",
+        renameDriver(request),
+      );
+    });
+    socket.on("drivers:remove", (request) => {
+      const result = removeDriver(request);
+      if (!result.ok) socket.emit("drivers:error", result.error);
+    });
   });
+}
+
+function replyToDriverSave(socket, request, successEvent, result) {
+  const requestId = request?.requestId;
+  if (result.ok) {
+    socket.emit(successEvent, requestId);
+  } else {
+    socket.emit("drivers:save-error", { requestId, message: result.error });
+  }
 }
 
 function registerRaceControlHandlers(namespace) {

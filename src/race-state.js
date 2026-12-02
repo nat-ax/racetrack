@@ -12,6 +12,13 @@ const state = {
 let raceTimeout = null;
 let nextSessionId =
   Math.max(0, ...state.upcomingSessions.map((session) => session.id)) + 1;
+let nextDriverId =
+  Math.max(
+    0,
+    ...state.upcomingSessions.flatMap((session) =>
+      session.drivers.map((driver) => driver.id),
+    ),
+  ) + 1;
 
 let broadcastState = () => {};
 
@@ -140,6 +147,78 @@ export function removeSession(sessionId) {
 
   state.upcomingSessions.splice(index, 1);
   broadcastState({ queueChanged: true });
+}
+
+function findUpcomingSession(sessionId) {
+  return state.upcomingSessions.find((session) => session.id === sessionId);
+}
+
+export function addDriver(request) {
+  if (typeof request?.name !== "string" || request.name.trim() === "") {
+    return { ok: false, error: "Enter a driver name." };
+  }
+  const session = findUpcomingSession(request.sessionId);
+  if (!session)
+    return { ok: false, error: "This session is no longer available." };
+
+  const name = request.name.trim();
+  if (
+    session.drivers.some(
+      (driver) => driver.name.toLowerCase() === name.toLowerCase(),
+    )
+  ) {
+    return { ok: false, error: "This driver name is already in the session." };
+  }
+  if (session.drivers.length >= 8) {
+    return { ok: false, error: "This session already has 8 drivers." };
+  }
+  const usedCarNumbers = new Set(
+    session.drivers.map((driver) => driver.carNumber),
+  );
+  const carNumber = [1, 2, 3, 4, 5, 6, 7, 8].find(
+    (number) => !usedCarNumbers.has(number),
+  );
+  session.drivers.push({ id: nextDriverId, name, carNumber });
+  nextDriverId += 1;
+  broadcastState({ queueChanged: true });
+  return { ok: true };
+}
+
+export function renameDriver(request) {
+  if (typeof request?.name !== "string" || request.name.trim() === "") {
+    return { ok: false, error: "Enter a valid driver name." };
+  }
+  const session = findUpcomingSession(request.sessionId);
+  if (!session)
+    return { ok: false, error: "This session is no longer available." };
+
+  const driver = session.drivers.find(
+    (driver) => driver.id === request.driverId,
+  );
+  if (!driver) return { ok: false, error: "This driver doesn't exist" };
+  const name = request.name.trim();
+  const nameTaken = session.drivers.some(
+    (other) =>
+      other.id !== driver.id && other.name.toLowerCase() === name.toLowerCase(),
+  );
+  if (nameTaken) return { ok: false, error: "This driver exists already" };
+  driver.name = name;
+  broadcastState({ queueChanged: true });
+  return { ok: true };
+}
+
+export function removeDriver(request) {
+  const session = findUpcomingSession(request?.sessionId);
+  if (!session)
+    return { ok: false, error: "This session is no longer available." };
+  const index = session.drivers.findIndex(
+    (driver) => driver.id === request.driverId,
+  );
+  if (index !== -1) {
+    session.drivers.splice(index, 1);
+    broadcastState({ queueChanged: true });
+  }
+  return { ok: true };
 }
 
 /**

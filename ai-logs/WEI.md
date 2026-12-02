@@ -2,20 +2,48 @@
 
 ## 1. Connect the Front Desk access form
 
-- **Asked** — Optimize current access connection flow.
-- **Kept** — The existing middleware, the same-page unlock flow, and `error.message` for the retry prompt.
-- **Changed or rejected** — Kept the same-page form after comparing it with a separate login page. The existing Socket.IO handshake already checks the Front Desk key, so a separate login session was unnecessary for this task.
+- **Asked:** Review the Front Desk access-key flow and compare a same-page form with a separate login page.
+- **Kept:** I adopted the recommendation to use the same-page form with the existing Socket.IO access check and show `error.message` when staff need to retry.
+- **Changed or rejected:** I rejected a separate login page because the Socket.IO handshake already checks the key and the task did not need a separate login session.
 
 ## 2. Display upcoming sessions from the server
 
-- **Asked:** - Move the example list to server, send sessions from server
-- **Kept:** - Replaced the check against an empty string with `sessions.length === 0`
-- **Changed or rejected:**
+- **Asked:** Help move the example session list to the server and send it to Front Desk.
+- **Kept:** I adopted the suggestion to use `sessions.length === 0` to check whether the session list is empty.
+- **Changed or rejected:** No changes or rejections were recorded for this suggestion.
 
 ## 3. Sessions management
 
-- **Asked:** - Help to find bugs.
-- **Kept:** - removeButton.addEventListener("click", () => ,
-  const addButton = ducument.getElementById("add-session");
-- **Changed or rejected:** - removeButton.addEventListener("click", (session) => ,
-  addButton = getElementById("add-session");
+- **Asked:** Review the race session management code and help find why removing a session did not work.
+- **Kept:** I used the suggested `() =>` click handler to read `session.id` from the surrounding code and used `document.getElementById("add-session")` to find the Add Session button.
+- **Changed or rejected:** I dropped the `(session) =>` callback parameter because the browser passes a click event there. I also dropped the bare `getElementById("add-session")` call because the method belongs to `document`.
+
+## 4. Drivers and cars management
+
+- **Asked:** Review the selected-session state and help debug driver form error messages.
+- **Kept:** I adopted the suggestion to set `selectedSessionId` in `renderDrivers(session)` so selection updates whenever that function renders a race, and used the suggested fixes to the error messages.
+- **Changed or rejected:** No further changes or rejected suggestions were recorded for this review.
+
+## 5. Reset driver editing after removal
+
+- **Asked:** Review driver removal for bugs and apply the fix.
+- **Kept:** I accepted the fix to reset the form when the driver being edited disappears from the roster, so removing another driver preserves the current draft.
+- **Changed or rejected:** No further changes or rejected suggestions were recorded for this fix.
+
+## 6. Preserve newer driver drafts after a save
+
+- **Asked:** Fix delayed save replies that clear a newer draft and reorganize `front-desk.js`.
+- **Kept:** I accepted the suggested file order and the request ID check. The server echoes the ID so only a success reply for the current form revision can reset the form.
+- **Changed or rejected:** No further changes or rejected suggestions were recorded for this fix.
+
+## 7. Prevent repeat driver form submissions
+
+- **Asked:** Fix double-clicking Add Driver and explain how a reply clears the pending request.
+- **Kept:** I accepted the suggestion to track the pending request ID and include it in save errors. This prevents a second submission of the same pending draft while allowing staff to submit a new draft and retry after a failure.
+- **Changed or rejected:** No further changes or rejected suggestions were recorded for this fix.
+
+## 8. Cancel a driver rename
+
+- **Asked:** Add a Cancel button that appears when editing a driver and returns the form to Add Driver mode.
+- **Kept:** I accepted the implementation that shows Cancel in edit mode and calls `resetDriverForm()` when clicked. Returning focus to the name field lets staff start adding a driver in the same race.
+- **Changed or rejected:** No further changes or rejected suggestions were recorded for this fix.
