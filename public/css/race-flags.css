@@ -4,15 +4,15 @@
 }
 
 #race-flag[data-mode="safe"] {
-  background-color: green;
+  background-color: var(--safe-color);
 }
 
 #race-flag[data-mode="hazard"] {
-  background-color: yellow;
+  background-color: var(--hazard-color);
 }
 
 #race-flag[data-mode="danger"] {
-  background-color: red;
+  background-color: var(--danger-color);
 }
 
 #race-flag[data-mode="finish"] {
