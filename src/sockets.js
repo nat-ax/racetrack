@@ -1,8 +1,11 @@
 import { Server } from "socket.io";
 
 import { enabledStaffInterfaces } from "./interfaces.js";
-import { registerFrontDeskHandlers } from "./front-desk.js";
-import { registerLapTrackerHandlers, getLapResults } from "./lap-tracker.js";
+import { registerFrontDeskHandlers } from "./handlers/front-desk.js";
+import {
+  registerLapTrackerHandlers,
+  getLapResults,
+} from "./handlers/lap-tracker.js";
 
 /**
  * Attaches Socket.IO with a public connection and protected staff namespaces.
