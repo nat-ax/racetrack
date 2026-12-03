@@ -2,14 +2,7 @@ import { Server } from "socket.io";
 
 import { enabledStaffInterfaces } from "./interfaces.js";
 import { registerFrontDeskHandlers } from "./front-desk.js";
-
-const lapStateByCar = new Map([
-  [1, { driverName: "Nati", crossings: [], currentLap: 0, fastestLapMs: null }],
-  [
-    2,
-    { driverName: "Fatih", crossings: [], currentLap: 0, fastestLapMs: null },
-  ],
-]);
+import { registerLapTrackerHandlers, getLapResults } from "./lap-tracker.js";
 
 /**
  * Attaches Socket.IO with a public connection and protected staff namespaces.
@@ -27,44 +20,6 @@ export function wireSockets(server) {
 
   for (const { endpoint, keyName } of enabledStaffInterfaces) {
     const namespace = registerStaffConnection(io, endpoint, keyName);
-
-    if (endpoint === "/lap-line-tracker") {
-      namespace.on("connection", (socket) => {
-        socket.on("laps:crossing", (carNumber, acknowledge) => {
-          const car = lapStateByCar.get(carNumber);
-          if (car === undefined) {
-            return;
-          }
-
-          const crossedAt = Date.now();
-          const previousCrossingAt = car.crossings.at(-1);
-          car.crossings.push(crossedAt);
-          car.currentLap = car.crossings.length;
-
-          let lapTimeMs = null;
-
-          if (previousCrossingAt !== undefined) {
-            lapTimeMs = crossedAt - previousCrossingAt;
-
-            if (car.fastestLapMs === null || lapTimeMs < car.fastestLapMs) {
-              car.fastestLapMs = lapTimeMs;
-            }
-          }
-
-          console.log(`Car ${carNumber}:`, {
-            currentLap: car.currentLap,
-            lapTimeMs,
-            fastestLapMs: car.fastestLapMs,
-          });
-          io.emit("laps:results", getLapResults());
-          acknowledge?.({
-            carNumber,
-            currentLap: car.currentLap,
-            fastestLapMs: car.fastestLapMs,
-          });
-        });
-      });
-    }
   }
 
   return io;
@@ -102,16 +57,10 @@ function registerStaffConnection(io, endpoint, keyName) {
     case "/front-desk":
       registerFrontDeskHandlers(namespace);
       break;
+    case "/lap-line-tracker":
+      registerLapTrackerHandlers(namespace, io);
+      break;
   }
 
   return namespace;
-}
-
-function getLapResults() {
-  return Array.from(lapStateByCar, ([carNumber, car]) => ({
-    carNumber,
-    driverName: car.driverName,
-    currentLap: car.currentLap,
-    fastestLapMs: car.fastestLapMs,
-  }));
 }
