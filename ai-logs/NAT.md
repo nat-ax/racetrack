@@ -29,3 +29,9 @@
 - **Asked** — Add Race Control html and css. Add time formatter.
 - **Kept** — Formatter, html structure and css.
 - **Changed or rejected** — Refactored html and css according to the mockup.
+
+## 6. Race state, timer and staff commands
+
+- **Asked** — Help integrate Front Desk and Lap Tracker functionality into updated server flow. Improve timer handling. Add JSDocs.
+- **Kept** — JSDocs, integration solutions.
+- **Changed or rejected** — Refactor integrations.
