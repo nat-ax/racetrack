@@ -53,6 +53,7 @@
 - **Asked:** Show me how to send live lap results to the Leader Board and review the server-side changes.
 - **Kept:** I used `laps:results` to send the full results list on public connection and after each recorded crossing. This lets a display opened mid-race get the latest results immediately.
 - **Changed or rejected:** I limited this PR to publishing the results and deferred the suggested changes to `leader-board.js` because a teammate is implementing that page.
+
 ## 10. Design a shared page banner
 
 - **Asked:** Trace the dark band on Front Desk, then use my reference and race car image to build a compact banner with a shared brand title and page-specific subtitles.
