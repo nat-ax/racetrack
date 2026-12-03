@@ -16,6 +16,9 @@
     {{/if}}
   </head>
   <body id="app">
+    <header class="site-banner">
+      <p class="site-banner-title">Beachside Racetrack</p>
+    </header>
     {{#if requiresAuth}} {{> auth}}
     <div id="staff-screen" hidden>{{{body}}}</div>
     {{else}} {{{body}}} {{/if}}
