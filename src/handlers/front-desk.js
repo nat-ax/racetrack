@@ -1,19 +1,6 @@
-//example data
-let upcomingSessions = [
-  {
-    id: 1,
-    name: "Race 1",
-    drivers: [
-      { id: 1, name: "Nati", carNumber: 1 },
-      { id: 2, name: "Fatih", carNumber: 2 },
-    ],
-  },
-  {
-    id: 2,
-    name: "Race 2",
-    drivers: [{ id: 3, name: "Wei", carNumber: 1 }],
-  },
-];
+import { syncScreens } from "../sockets.js";
+import { upcomingSessions } from "../state.js";
+
 let nextSessionNumber = 3;
 let nextDriverId = 4;
 
@@ -36,7 +23,7 @@ export function registerFrontDeskHandlers(namespace) {
 
       nextSessionNumber += 1;
 
-      namespace.emit("sessions:upcoming", upcomingSessions);
+      syncScreens({ queueChanged: true });
     });
     socket.on("sessions:remove", (sessionId) => {
       const index = upcomingSessions.findIndex(
@@ -46,7 +33,8 @@ export function registerFrontDeskHandlers(namespace) {
         return;
       }
       upcomingSessions.splice(index, 1);
-      namespace.emit("sessions:upcoming", upcomingSessions);
+
+      syncScreens({ queueChanged: true });
     });
     socket.on("drivers:rename", (request) => {
       if (typeof request?.name !== "string" || request.name.trim() === "") {
@@ -79,7 +67,7 @@ export function registerFrontDeskHandlers(namespace) {
       }
 
       driver.name = name;
-      namespace.emit("sessions:upcoming", upcomingSessions);
+      syncScreens({ queueChanged: true });
       socket.emit("drivers:renamed", request.requestId);
     });
     socket.on("drivers:add", (request) => {
@@ -123,7 +111,7 @@ export function registerFrontDeskHandlers(namespace) {
       );
       session.drivers.push({ id: nextDriverId, name, carNumber });
       nextDriverId += 1;
-      namespace.emit("sessions:upcoming", upcomingSessions);
+      syncScreens({ queueChanged: true });
       socket.emit("drivers:added", request.requestId);
     });
     socket.on("drivers:remove", (request) => {
@@ -141,7 +129,7 @@ export function registerFrontDeskHandlers(namespace) {
         return;
       }
       session.drivers.splice(index, 1);
-      namespace.emit("sessions:upcoming", upcomingSessions);
+      syncScreens({ queueChanged: true });
     });
   });
 }

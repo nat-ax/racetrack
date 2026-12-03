@@ -1,14 +1,16 @@
-const lapStateByCar = new Map([
-  [1, { driverName: "Nati", crossings: [], currentLap: 0, fastestLapMs: null }],
-  [
-    2,
-    { driverName: "Fatih", crossings: [], currentLap: 0, fastestLapMs: null },
-  ],
-]);
+import { syncScreens } from "../sockets.js";
+import { race, lapStateByCar } from "../state.js";
 
-export function registerLapTrackerHandlers(namespace, io) {
+export function registerLapTrackerHandlers(namespace) {
   namespace.on("connection", (socket) => {
     socket.on("laps:crossing", (carNumber, acknowledge) => {
+      if (race.phase === "idle") {
+        if (typeof acknowledge === "function") {
+          acknowledge({ error: "No active session." });
+        }
+        return;
+      }
+
       const car = lapStateByCar.get(carNumber);
       if (car === undefined) {
         return;
@@ -34,7 +36,7 @@ export function registerLapTrackerHandlers(namespace, io) {
         lapTimeMs,
         fastestLapMs: car.fastestLapMs,
       });
-      io.emit("laps:results", getLapResults());
+      syncScreens();
       acknowledge?.({
         carNumber,
         currentLap: car.currentLap,
@@ -42,13 +44,4 @@ export function registerLapTrackerHandlers(namespace, io) {
       });
     });
   });
-}
-
-export function getLapResults() {
-  return Array.from(lapStateByCar, ([carNumber, car]) => ({
-    carNumber,
-    driverName: car.driverName,
-    currentLap: car.currentLap,
-    fastestLapMs: car.fastestLapMs,
-  }));
 }
