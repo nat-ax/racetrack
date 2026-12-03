@@ -16,35 +16,10 @@ fullscreenButton.addEventListener("click", async () => {
 socket.on("server:ready", (message) => {
   console.log(message);
 });
+socket.on("laps:results", (drivers) => {
+  renderLeaderboard(drivers);
+});
 
-// TODO: Replace mock data with live race data from Socket.IO.
-//!!!!
-const mockDrivers = [
-  {
-    carNumber: 3,
-    driverName: "Alex Morgan",
-    fastestLap: 42351,
-    currentLap: 5,
-  },
-  {
-    carNumber: 7,
-    driverName: "Emma Wilson",
-    fastestLap: 43128,
-    currentLap: 4,
-  },
-  {
-    carNumber: 1,
-    driverName: "Daniel Smith",
-    fastestLap: 41250,
-    currentLap: 5,
-  },
-  {
-    carNumber: 5,
-    driverName: "Sarah Johnson",
-    fastestLap: null,
-    currentLap: 1,
-  },
-];
 function formatLapTime(milliseconds) {
   if (milliseconds === null) {
     return "—";
@@ -56,13 +31,11 @@ function formatLapTime(milliseconds) {
 
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}.${String(ms).padStart(3, "0")}`;
 }
-// console.log(formatLapTime(42351));
-// console.log(formatLapTime(65123));
-// console.log(formatLapTime(null));
+
 function sortDrivers(drivers) {
   return [...drivers].sort((a, b) => {
-    const timeA = a.fastestLap ?? Infinity;
-    const timeB = b.fastestLap ?? Infinity;
+    const timeA = a.fastestLapMs ?? Infinity;
+    const timeB = b.fastestLapMs ?? Infinity;
 
     if (timeA === timeB) {
       return a.carNumber - b.carNumber;
@@ -71,7 +44,6 @@ function sortDrivers(drivers) {
     return timeA - timeB;
   });
 }
-// console.table(sortDrivers(mockDrivers));
 
 function renderLeaderboard(drivers) {
   const sortedDrivers = sortDrivers(drivers);
@@ -113,17 +85,10 @@ function renderCountdown(remainingSeconds) {
 //   renderCountdown(remainingSeconds);
 // });
 
-// TODO: should I do string check / only hazard safe danger and finish?
 function renderRaceMode(mode) {
   raceMode.textContent = mode.toLowerCase();
   raceMode.dataset.mode = mode.toLowerCase();
 }
-// socket.on("race:mode", (mode) => {
-//   renderRaceMode(mode);
-// });
-
-// TODO: Remove mock rendering when live race data is available.
-renderLeaderboard(mockDrivers);
 
 renderCountdown(59);
 
