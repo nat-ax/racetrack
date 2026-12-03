@@ -1,0 +1,81 @@
+<main class="race-control">
+  <header class="rc-header">
+    <h1>{{title}}</h1>
+
+    <div class="rc-status" aria-label="Track status">
+      <div class="rc-status-item">
+        <span class="rc-label">Mode</span>
+        <strong id="current-mode" class="rc-mode-badge" data-mode="Danger">
+          Danger
+        </strong>
+      </div>
+
+      <div id="timer-box" class="rc-status-item" hidden>
+        <span class="rc-label">Remaining</span>
+        <strong id="race-timer" class="rc-timer">10:00</strong>
+      </div>
+    </div>
+  </header>
+
+  <p id="rc-error" class="rc-error" role="alert" hidden></p>
+
+  <section id="empty-view" class="rc-card" hidden>
+    <div class="rc-card-header">
+      <span class="rc-label">Race queue</span>
+      <h2>No upcoming races</h2>
+    </div>
+    <p class="rc-hint">Waiting for the next race session.</p>
+  </section>
+
+  <section id="briefing-view" class="rc-card" hidden>
+    <div class="rc-card-header">
+      <span class="rc-label">Next session briefing</span>
+      <h2 id="next-session-name"></h2>
+    </div>
+
+    <ol id="briefing-list" class="rc-driver-list"></ol>
+    <p id="briefing-hint" class="rc-hint" hidden>
+      Waiting for drivers to be added.
+    </p>
+
+    <button type="button" id="start-race-btn" class="rc-primary-btn">
+      Start Race
+    </button>
+  </section>
+
+  <section id="controls-view" class="rc-card" hidden>
+    <div class="rc-card-header">
+      <span class="rc-label">Active session</span>
+      <h2 id="active-session-name"></h2>
+    </div>
+
+    <div class="rc-mode-stack" role="group" aria-label="Race mode controls">
+      <button type="button" class="rc-mode-btn" data-mode="Safe">Safe</button>
+      <button type="button" class="rc-mode-btn" data-mode="Hazard">
+        Hazard
+      </button>
+      <button type="button" class="rc-mode-btn" data-mode="Danger">
+        Danger
+      </button>
+      <button type="button" class="rc-mode-btn" data-mode="Finish">
+        Finish
+      </button>
+    </div>
+  </section>
+
+  <section id="finish-view" class="rc-card" hidden>
+    <div class="rc-card-header">
+      <span class="rc-label">Chequered flag</span>
+      <h2 id="finished-session-name"></h2>
+    </div>
+
+    <p class="rc-hint">
+      The race has finished. End the session once all cars have returned to the
+      pit lane.
+    </p>
+
+    <button type="button" id="end-session-btn" class="rc-primary-btn">
+      End Session
+    </button>
+  </section>
+</main>

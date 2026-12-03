@@ -1,0 +1,228 @@
+/* Mobile-centered layout for the Safety Official's (Race Control) phone screen */
+.race-control {
+  width: min(100%, 30rem);
+  height: 100dvh;
+  margin: 0 auto;
+  padding: 0.75rem 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  color: var(--text-color);
+  font-family: system-ui, sans-serif;
+}
+
+.rc-header {
+  flex-shrink: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.rc-header h1 {
+  font-size: clamp(1.4rem, 5vw, 1.85rem);
+}
+
+.rc-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--border-color);
+  background-color: var(--surface-color);
+}
+
+.rc-status-item:not([hidden]) {
+  display: grid;
+  justify-items: start;
+  gap: 0.15rem;
+}
+
+#timer-box:not([hidden]) {
+  justify-items: end;
+}
+
+.rc-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted-color);
+}
+
+.rc-timer,
+.rc-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 1.75rem;
+  line-height: 1;
+}
+
+.rc-timer {
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rc-mode-badge {
+  justify-content: center;
+  width: 5.5rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.rc-error:not([hidden]) {
+  flex-shrink: 0;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--error-color);
+  background-color: var(--surface-raised-color);
+  color: var(--accent-color);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.rc-card:not([hidden]) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-color);
+  background-color: var(--surface-color);
+}
+
+.rc-card-header {
+  flex-shrink: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.rc-card-header .rc-label::after {
+  content: "";
+  display: inline-block;
+  width: 1.25rem;
+  height: 2px;
+  margin-left: 0.5rem;
+  vertical-align: middle;
+  background-color: var(--primary-color);
+}
+
+.rc-card h2 {
+  font-family: "Barlow Semi Condensed", system-ui, sans-serif;
+  font-size: 1.45rem;
+  font-weight: 800;
+  font-style: italic;
+  line-height: 1.15;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--accent-color);
+}
+
+.rc-driver-list {
+  list-style: none;
+  border-top: 1px solid var(--border-color);
+}
+
+.rc-driver-item {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: clamp(0.45rem, 1.5dvh, 0.75rem) 0;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.rc-driver-index {
+  min-width: 1.4rem;
+  color: var(--text-muted-color);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rc-driver-name {
+  flex: 1;
+}
+
+.rc-car-tag {
+  color: var(--accent-color);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.rc-hint {
+  color: var(--text-muted-color);
+  line-height: 1.4;
+}
+
+.rc-primary-btn,
+.rc-mode-btn {
+  min-height: clamp(3.75rem, 9.5dvh, 4.75rem);
+  padding: 0.65rem 1rem;
+  border-radius: 0;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.rc-primary-btn {
+  flex-shrink: 0;
+  margin-top: auto;
+  border: 1px solid var(--primary-color);
+  background-color: var(--primary-color);
+  color: var(--text-color);
+}
+
+.rc-primary-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.rc-mode-stack {
+  flex-shrink: 0;
+  margin-top: auto;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.rc-mode-btn {
+  font-size: 1.1rem;
+  border: 2px solid transparent;
+}
+
+.rc-mode-badge[data-mode="Safe"],
+.rc-mode-btn[data-mode="Safe"] {
+  background-color: var(--safe-color);
+  color: var(--text-color);
+}
+
+.rc-mode-badge[data-mode="Hazard"],
+.rc-mode-btn[data-mode="Hazard"] {
+  background-color: var(--hazard-color);
+  color: var(--bg-color);
+}
+
+.rc-mode-badge[data-mode="Danger"],
+.rc-mode-btn[data-mode="Danger"] {
+  background-color: var(--danger-color);
+  color: var(--text-color);
+}
+
+.rc-mode-badge[data-mode="Finish"],
+.rc-mode-btn[data-mode="Finish"] {
+  background-color: var(--finish-color);
+  color: var(--bg-color);
+}
+
+.rc-mode-btn[aria-pressed="true"] {
+  border-color: var(--text-color);
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
