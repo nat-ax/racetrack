@@ -61,7 +61,14 @@ function formatLapTime(milliseconds) {
 // console.log(formatLapTime(null));
 function sortDrivers(drivers) {
   return [...drivers].sort((a, b) => {
-    return (a.fastestLap ?? Infinity) - (b.fastestLap ?? Infinity);
+    const timeA = a.fastestLap ?? Infinity;
+    const timeB = b.fastestLap ?? Infinity;
+
+    if (timeA === timeB) {
+      return a.carNumber - b.carNumber;
+    }
+
+    return timeA - timeB;
   });
 }
 // console.table(sortDrivers(mockDrivers));
@@ -75,10 +82,10 @@ function renderLeaderboard(drivers) {
     const row = document.createElement("tr");
 
     const values = [
-      driver.fastestLap === null ? "—" : index + 1,
+      driver.fastestLapMs === null ? "—" : index + 1,
       driver.carNumber,
       driver.driverName,
-      formatLapTime(driver.fastestLap),
+      formatLapTime(driver.fastestLapMs),
       driver.currentLap,
     ];
 

@@ -67,21 +67,21 @@
 }
 
 #race-mode[data-mode="safe"] {
-  background-color: green;
-  color: white;
+  background-color: var(--safe-color);
+  color: black;
 }
 
 #race-mode[data-mode="hazard"] {
-  background-color: yellow;
+  background-color: var(--hazard-color);
   color: black;
 }
 
 #race-mode[data-mode="danger"] {
-  background-color: red;
+  background-color: var(--danger-color);
   color: white;
 }
 
 #race-mode[data-mode="finish"] {
-  background-color: black;
-  color: white;
+  background-color: var(--finish-color);
+  color: black;
 }
