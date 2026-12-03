@@ -1,0 +1,147 @@
+//example data
+let upcomingSessions = [
+  {
+    id: 1,
+    name: "Race 1",
+    drivers: [
+      { id: 1, name: "Nati", carNumber: 1 },
+      { id: 2, name: "Fatih", carNumber: 2 },
+    ],
+  },
+  {
+    id: 2,
+    name: "Race 2",
+    drivers: [{ id: 3, name: "Wei", carNumber: 1 }],
+  },
+];
+let nextSessionNumber = 3;
+let nextDriverId = 4;
+
+export function registerFrontDeskHandlers(namespace) {
+  namespace.on("connection", (socket) => {
+    const emitDriverSaveError = (request, message) => {
+      socket.emit("drivers:save-error", {
+        requestId: request?.requestId,
+        message,
+      });
+    };
+
+    socket.emit("sessions:upcoming", upcomingSessions);
+    socket.on("sessions:create", () => {
+      upcomingSessions.push({
+        id: nextSessionNumber,
+        name: `Race ${nextSessionNumber}`,
+        drivers: [],
+      });
+
+      nextSessionNumber += 1;
+
+      namespace.emit("sessions:upcoming", upcomingSessions);
+    });
+    socket.on("sessions:remove", (sessionId) => {
+      const index = upcomingSessions.findIndex(
+        (session) => session.id === sessionId,
+      );
+      if (index === -1) {
+        return;
+      }
+      upcomingSessions.splice(index, 1);
+      namespace.emit("sessions:upcoming", upcomingSessions);
+    });
+    socket.on("drivers:rename", (request) => {
+      if (typeof request?.name !== "string" || request.name.trim() === "") {
+        emitDriverSaveError(request, "Enter a valid driver name.");
+        return;
+      }
+      const name = request.name.trim();
+      const session = upcomingSessions.find(
+        (session) => session.id === request.sessionId,
+      );
+      if (!session) {
+        emitDriverSaveError(request, "This session is no longer available.");
+        return;
+      }
+      const driver = session.drivers.find(
+        (driver) => driver.id === request.driverId,
+      );
+      if (!driver) {
+        emitDriverSaveError(request, "This driver doesn't exist");
+        return;
+      }
+      const nameTaken = session.drivers.some(
+        (other) =>
+          other.id !== driver.id &&
+          other.name.toLowerCase() === name.toLowerCase(),
+      );
+      if (nameTaken) {
+        emitDriverSaveError(request, "This driver exists already");
+        return;
+      }
+
+      driver.name = name;
+      namespace.emit("sessions:upcoming", upcomingSessions);
+      socket.emit("drivers:renamed", request.requestId);
+    });
+    socket.on("drivers:add", (request) => {
+      if (typeof request?.name !== "string" || request.name.trim() === "") {
+        emitDriverSaveError(request, "Enter a driver name.");
+        return;
+      }
+
+      const name = request.name.trim();
+      const session = upcomingSessions.find(
+        (session) => session.id === request.sessionId,
+      );
+      if (!session) {
+        emitDriverSaveError(request, "This session is no longer available.");
+        return;
+      }
+
+      const nameExists = session.drivers.some(
+        (driver) => driver.name.toLowerCase() === name.toLowerCase(),
+      );
+
+      if (nameExists) {
+        emitDriverSaveError(
+          request,
+          "This driver name is already in the session.",
+        );
+        return;
+      }
+
+      if (session.drivers.length >= 8) {
+        emitDriverSaveError(request, "This session already has 8 drivers.");
+        return;
+      }
+
+      const carNumbers = [1, 2, 3, 4, 5, 6, 7, 8];
+      const usedCarNumbers = new Set(
+        session.drivers.map((driver) => driver.carNumber),
+      );
+      const carNumber = carNumbers.find(
+        (number) => !usedCarNumbers.has(number),
+      );
+      session.drivers.push({ id: nextDriverId, name, carNumber });
+      nextDriverId += 1;
+      namespace.emit("sessions:upcoming", upcomingSessions);
+      socket.emit("drivers:added", request.requestId);
+    });
+    socket.on("drivers:remove", (request) => {
+      const session = upcomingSessions.find(
+        (session) => session.id === request?.sessionId,
+      );
+      if (!session) {
+        socket.emit("drivers:error", "This session is no longer available.");
+        return;
+      }
+      const index = session.drivers.findIndex(
+        (driver) => driver.id === request.driverId,
+      );
+      if (index === -1) {
+        return;
+      }
+      session.drivers.splice(index, 1);
+      namespace.emit("sessions:upcoming", upcomingSessions);
+    });
+  });
+}
