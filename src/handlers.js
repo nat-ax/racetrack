@@ -1,3 +1,4 @@
+import { registerLapTrackerHandlers } from "./lap-tracker.js";
 import {
   addDriver,
   createSession,
@@ -76,7 +77,7 @@ function onCommand(socket, commandName, runCommand) {
 }
 
 /**
- * Registers the Front Desk or Race Control connection handler by namespace name.
+ * Registers the connection handler for a staff namespace.
  * Call once per staff namespace during server setup, after adding its access-key check.
  * @param {import("socket.io").Namespace} namespace - The staff namespace returned by `io.of(endpoint)`.
  */
@@ -87,6 +88,9 @@ export function registerStaffHandlers(namespace) {
       break;
     case "/race-control":
       registerRaceControlHandlers(namespace);
+      break;
+    case "/lap-line-tracker":
+      registerLapTrackerHandlers(namespace);
       break;
   }
 }

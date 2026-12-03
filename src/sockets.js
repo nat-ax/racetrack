@@ -2,6 +2,7 @@ import { Server } from "socket.io";
 
 import { registerStaffHandlers } from "./handlers.js";
 import { enabledStaffInterfaces } from "./interfaces.js";
+import { getLapResults } from "./lap-tracker.js";
 import { getPublicState, getState, setBroadcaster } from "./race-state.js";
 
 /**
@@ -17,6 +18,7 @@ export function wireSockets(server) {
 
   io.on("connection", (socket) => {
     socket.emit("race:state", getPublicState());
+    socket.emit("laps:results", getLapResults());
   });
 
   setBroadcaster(({ queueChanged = false } = {}) => {
