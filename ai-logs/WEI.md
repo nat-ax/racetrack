@@ -64,4 +64,4 @@
 
 - **Asked:** Check my code and tested it with edge cases.
 - **Kept:** I used the acknowledgement to show the server's error for an invalid car or a stale or ended session.
-- **Changed or rejected:** After comparing `race.phase === "idle"` with the suggested `activeSession === null` check, I kept the existing phase check because it fits the current lifecycle and lets cars keep recording crossings during `Finish`. 
+- **Changed or rejected:** After comparing `race.phase === "idle"` with the suggested `activeSession === null` check, I kept the existing phase check because it fits the current lifecycle and lets cars keep recording crossings during `Finish`.
