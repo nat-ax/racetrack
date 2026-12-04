@@ -291,3 +291,12 @@
     font-size: 0.8rem;
   }
 }
+#connection-status {
+  padding: 0.75rem;
+  margin-top: 1rem;
+  border: 1px solid var(--hazard-color);
+  background-color: var(--surface-color);
+  color: var(--hazard-color);
+  font-weight: 600;
+  text-align: center;
+}

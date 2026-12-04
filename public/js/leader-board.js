@@ -4,7 +4,8 @@ const fullscreenButton = document.getElementById("fullscreen-button");
 const raceTimer = document.getElementById("race-timer");
 const tableBody = document.getElementById("leader-board-body"); //for later
 const raceMode = document.getElementById("race-mode");
-
+const connectionStatus = document.getElementById("connection-status");
+let countdownInterval = null;
 fullscreenButton.addEventListener("click", async () => {
   if (!document.fullscreenElement) {
     await document.documentElement.requestFullscreen();
@@ -13,14 +14,18 @@ fullscreenButton.addEventListener("click", async () => {
   }
 });
 
+socket.on("disconnect", () => {
+  connectionStatus.hidden = false;
+});
 socket.on("server:ready", (message) => {
   console.log(message);
 });
 socket.on("race:state", (state) => {
   // console.log("Received race state:", state);
-  // renderLeaderboard(state.lapResults);
+  renderLeaderboard(state.lapResults);
   renderRaceMode(state.mode);
-  // updateCountdown(state);
+  updateCountdown(state);
+  connectionStatus.hidden = true;
 });
 
 function formatLapTime(milliseconds) {
@@ -74,7 +79,6 @@ function renderLeaderboard(drivers) {
   });
 }
 
-
 function renderCountdown(remainingSeconds) {
   const minutes = Math.floor(remainingSeconds / 60);
   const seconds = remainingSeconds % 60;
@@ -84,16 +88,43 @@ function renderCountdown(remainingSeconds) {
 
 function renderRaceMode(mode) {
   raceMode.textContent = mode;
-  raceMode.dataset.mode = mode.toLowerCase(); 
+  raceMode.dataset.mode = mode.toLowerCase();
+}
+function updateCountdown(state) {
+  clearInterval(countdownInterval);
+  countdownInterval = null;
+
+  if (state.phase !== "racing" || state.endsAt === null) {
+    renderCountdown(0);
+    return;
+  }
+
+  const clockOffset = state.serverTime - Date.now();
+
+  function tick() {
+    const serverNow = Date.now() + clockOffset;
+    const remainingSeconds = Math.max(
+      0,
+      Math.ceil((state.endsAt - serverNow) / 1000),
+    );
+
+    renderCountdown(remainingSeconds);
+
+    if (remainingSeconds === 0) {
+      clearInterval(countdownInterval);
+      countdownInterval = null;
+    }
+  }
+
+  countdownInterval = setInterval(tick, 1000);
+  tick();
 }
 
-renderCountdown(59);
-
-renderLeaderboard(
-  Array.from({ length: 8 }, (_, index) => ({
-    carNumber: index + 1,
-    driverName: `Driver someone ${index + 1}`,
-    fastestLapMs: 12500 + index * 1000,
-    currentLap: index + 1,
-  }))
-);
+// renderLeaderboard(
+//   Array.from({ length: 8 }, (_, index) => ({
+//     carNumber: index + 1,
+//     driverName: `Driver someone ${index + 1}`,
+//     fastestLapMs: 12500 + index * 1000,
+//     currentLap: index + 1,
+//   })),
+// );
