@@ -59,3 +59,9 @@
 - **Asked:** Trace the dark band on Front Desk, then use my reference and race car image to build a compact banner with a shared brand title and page-specific subtitles.
 - **Kept:** I kept the banner in the base layout, reused the headings from each page, and moved the homepage's animated gradient to the shared brand title. The animation respects reduced-motion preferences.
 - **Changed or rejected:** The first version only showed the banner on Front Desk. I asked to share it across all pages for a consistent header, reduce its height to leave more room for content, and style Home like the other subtitles.
+
+## 11. Connect Lap-line Tracker to the active race
+
+- **Asked:** Check my code and tested it with edge cases.
+- **Kept:** I used the acknowledgement to show the server's error for an invalid car or a stale or ended session.
+- **Changed or rejected:** After comparing `race.phase === "idle"` with the suggested `activeSession === null` check, I kept the existing phase check because it fits the current lifecycle and lets cars keep recording crossings during `Finish`. 
