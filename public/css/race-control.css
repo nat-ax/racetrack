@@ -226,3 +226,98 @@
   outline: 2px solid var(--accent-color);
   outline-offset: 2px;
 }
+
+@media (max-width: 600px) {
+  .race-control {
+    width: 96%;
+    padding: 0.75rem 0;
+  }
+
+  .rc-status {
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+
+  .rc-status-item:not([hidden]) {
+    gap: 0.25rem;
+  }
+
+  .rc-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.02em;
+  }
+
+  .rc-timer,
+  .rc-mode-badge {
+    height: auto;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .rc-mode-badge {
+    width: auto;
+    padding: 0.3rem 0.6rem;
+    letter-spacing: normal;
+  }
+
+  .rc-card:not([hidden]) {
+    --rc-card-padding: 0.75rem;
+
+    flex: none;
+    padding: var(--rc-card-padding);
+  }
+
+  .rc-card-header {
+    margin: calc(-1 * var(--rc-card-padding)) calc(-1 * var(--rc-card-padding))
+      0;
+    padding: 0.5rem var(--rc-card-padding);
+    border-bottom: 1px solid var(--border-color);
+    background-color: var(--surface-raised-color);
+  }
+
+  .rc-card-header .rc-label::after {
+    display: none;
+  }
+
+  .rc-card h2 {
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: 1.5rem;
+    font-style: normal;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .rc-driver-list {
+    border-top: 0;
+  }
+
+  .rc-driver-item {
+    padding: 0.5rem 0.25rem;
+    font-size: 0.8rem;
+  }
+
+  .rc-driver-index,
+  .rc-car-tag {
+    font-size: inherit;
+  }
+
+  .rc-driver-name {
+    overflow-wrap: anywhere;
+  }
+
+  .rc-car-tag {
+    white-space: nowrap;
+  }
+
+  .rc-primary-btn,
+  .rc-mode-btn {
+    min-height: 3rem;
+    padding: 0.5rem 1rem;
+  }
+
+  .rc-primary-btn {
+    font-size: 0.8rem;
+  }
+}
