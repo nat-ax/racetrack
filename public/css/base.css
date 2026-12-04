@@ -41,8 +41,15 @@
 }
 
 body {
-  width: 100vw;
-  height: 100vh;
+  --banner-height: clamp(10.5rem, 21vw, 25rem);
+  --banner-gutter: clamp(1rem, 3.45vw, 4rem);
+  --banner-title-size: clamp(1.95rem, 5.3vw, 6rem);
+  --banner-title-top: calc(var(--banner-height) * 0.23);
+  --banner-subtitle-gap: clamp(0.55rem, 1.45vw, 1.5rem);
+  --page-content-height: calc(100dvh - var(--banner-height));
+
+  position: relative;
+  min-height: 100dvh;
   background-color: var(--bg-color);
   color: var(--text-color);
 }
@@ -53,4 +60,101 @@ h1 {
   font-weight: 400;
   padding-inline: 0.2em;
   text-align: center;
+}
+
+.site-banner {
+  position: relative;
+  isolation: isolate;
+  min-height: var(--banner-height);
+  padding: var(--banner-title-top) var(--banner-gutter) 0;
+  background-color: var(--bg-color);
+}
+
+.site-banner::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 32%;
+  background:
+    linear-gradient(to top, var(--bg-color), transparent 42%),
+    linear-gradient(to right, var(--bg-color), transparent 42%),
+    linear-gradient(rgb(0 0 0 / 22%), rgb(0 0 0 / 22%)),
+    url("/images/base.jpeg") center 44% / cover no-repeat;
+  content: "";
+}
+
+.site-banner-title {
+  inline-size: fit-content;
+  font:
+    400 var(--banner-title-size) / 1.1 "Driftline",
+    system-ui,
+    sans-serif;
+}
+
+@supports (background-clip: text) {
+  .site-banner-title {
+    background-image: linear-gradient(
+      100deg,
+      var(--text-color),
+      var(--primary-color),
+      var(--accent-color),
+      var(--secondary-color),
+      var(--text-color)
+    );
+    background-size: 200% 100%;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-banner-title {
+    animation: banner-title-gradient 7s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes banner-title-gradient {
+  from {
+    background-position: 0% 50%;
+    transform: translateY(0);
+  }
+
+  to {
+    background-position: 100% 50%;
+    transform: translateY(-0.35rem);
+  }
+}
+
+/* The visible page owns its heading in both staff and public views. */
+#app :is(main > h1, main > header > h1) {
+  position: absolute;
+  inset-block-start: calc(
+    var(--banner-title-top) + var(--banner-title-size) * 1.1 +
+      var(--banner-subtitle-gap)
+  );
+  inset-inline-start: var(--banner-gutter);
+  padding: 0;
+  font:
+    700 clamp(0.875rem, 1.65vw, 1.875rem) / 1.2 system-ui,
+    sans-serif;
+  letter-spacing: 0.1em;
+  text-align: start;
+  text-transform: uppercase;
+}
+
+#app :is(main > h1, main > header > h1)::before {
+  display: block;
+  width: clamp(2.5rem, 6.35vw, 7rem);
+  height: 0.25rem;
+  margin-bottom: clamp(0.5rem, 1vw, 1rem);
+  background-color: var(--primary-color);
+  content: "";
+}
+
+#auth-view:not([hidden]),
+#staff-screen > .race-control {
+  min-height: var(--page-content-height);
+}
+
+#staff-screen > .race-control {
+  height: auto;
 }

@@ -15,7 +15,13 @@ export const staffInterfaces = [
     css: "/css/race-control.css",
     script: "/js/race-control.js",
   },
-  { keyName: "LAP_TRACKER_KEY" },
+  {
+    endpoint: "/lap-line-tracker",
+    title: "Lap-line Tracker",
+    keyName: "LAP_TRACKER_KEY",
+    view: "lap-line-tracker",
+    script: "/js/lap-line-tracker.js",
+  },
 ];
 
 export const enabledStaffInterfaces = staffInterfaces.filter(

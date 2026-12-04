@@ -29,3 +29,9 @@
 - **Asked** — Add Race Control html and css. Add time formatter.
 - **Kept** — Formatter, html structure and css.
 - **Changed or rejected** — Refactored html and css according to the mockup.
+
+## 6. Add Race Control handlers and refactor the server
+
+- **Asked** — Help with moving Front Desk and Lap-line Tracker handlers to its own designated files. Add and update JSDocs.
+- **Kept** — JSDocs. Most of the Front Desk and Lap-line Tracker moved code.
+- **Changed or rejected** — Adjust Front Desk and Lap-line Tracker commands according to updated data flow.
