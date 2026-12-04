@@ -78,5 +78,6 @@ export function syncScreens({ queueChanged = false } = {}) {
     );
   }
   io.of("/race-control").emit("race:state", currentState);
+  io.of("/lap-line-tracker").emit("race:state", currentState);
   io.emit("race:state", getPublicState(currentState));
 }
