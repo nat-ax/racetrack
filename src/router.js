@@ -32,4 +32,12 @@ pageRouter.get("/leader-board", (_req, res) => {
   });
 });
 
+//TODO: add this to public interfaces once leaderboard pr is merged
+pageRouter.get("/next-race", (_req, res) => {
+  res.render("next-race", {
+    title: "Next Race",
+    css: "/css/next-race.css",
+    script: "/js/next-race.js",
+  });
+});
 export default pageRouter;
