@@ -14,14 +14,14 @@ export function registerRaceControlHandlers(namespace) {
     socket.emit("race:state", getState());
 
     const onCommand = (commandName, runCommand) => {
-      socket.on(commandName, (data, sendReply) => {
+      socket.on(commandName, (data, response) => {
         if (typeof data === "function") {
-          sendReply = data;
+          response = data;
           data = undefined;
         }
-        const result = runCommand(data);
-        if (typeof sendReply === "function") {
-          sendReply(result);
+        const error = runCommand(data);
+        if (typeof response === "function") {
+          response(error);
         }
       });
     };
@@ -35,25 +35,22 @@ export function registerRaceControlHandlers(namespace) {
 /**
  * Starts the next queued race session and begins the countdown timer.
  * @param {number} sessionId - Session shown in the briefing.
- * @returns {{ ok: true } | { ok: false, error: string }}
+ * @returns {string | undefined} An error message if the command fails.
  */
 export function startRace(sessionId) {
   if (race.phase !== "idle") {
-    return { ok: false, error: "A race is already in progress." };
+    return "A race is already in progress.";
   }
 
   const nextSession = upcomingSessions[0];
   if (!nextSession) {
-    return { ok: false, error: "No upcoming race session to start." };
+    return "No upcoming race session to start.";
   }
   if (nextSession.id !== sessionId) {
-    return { ok: false, error: "Invalid session ID." };
+    return "Invalid session ID.";
   }
   if (nextSession.drivers.length === 0) {
-    return {
-      ok: false,
-      error: "At least one driver required to start the race.",
-    };
+    return "At least one driver required to start the race.";
   }
 
   race.activeSession = upcomingSessions.shift();
@@ -74,36 +71,31 @@ export function startRace(sessionId) {
   raceTimeout = setTimeout(finishRace, duration);
 
   syncScreens({ queueChanged: true });
-  return { ok: true };
 }
 
 /**
  * Changes the active race mode (Safe, Hazard, Danger, or Finish).
  * @param {number} sessionId - Session shown on Race Control.
  * @param {string} nextMode - Target race mode.
- * @returns {{ ok: true } | { ok: false, error: string }}
+ * @returns {string | undefined} An error message if the command fails.
  */
 export function setMode(sessionId, nextMode) {
   if (!["Safe", "Hazard", "Danger", "Finish"].includes(nextMode)) {
-    return { ok: false, error: "Invalid race mode." };
+    return "Invalid race mode.";
   }
 
   if (race.phase !== "racing" || race.activeSession.id !== sessionId) {
-    return {
-      ok: false,
-      error: "Race mode can only be changed during the active race.",
-    };
+    return "Race mode can only be changed during the active race.";
   }
 
   if (nextMode === "Finish") {
     finishRace();
-    return { ok: true };
+    return;
   }
 
   race.mode = nextMode;
 
   syncScreens();
-  return { ok: true };
 }
 
 function finishRace() {
@@ -121,14 +113,11 @@ function finishRace() {
 /**
  * Ends a finished race session once cars return to the pit lane.
  * @param {number} sessionId - Finished session shown on Race Control.
- * @returns {{ ok: true } | { ok: false, error: string }}
+ * @returns {string | undefined} An error message if the command fails.
  */
 export function endSession(sessionId) {
   if (race.phase !== "finished" || race.activeSession.id !== sessionId) {
-    return {
-      ok: false,
-      error: "Only the finished race session can be ended.",
-    };
+    return "Only the finished race session can be ended.";
   }
 
   race.prevSession = race.activeSession;
@@ -137,5 +126,4 @@ export function endSession(sessionId) {
   race.mode = "Danger";
 
   syncScreens();
-  return { ok: true };
 }
