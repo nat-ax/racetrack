@@ -16,8 +16,11 @@ fullscreenButton.addEventListener("click", async () => {
 socket.on("server:ready", (message) => {
   console.log(message);
 });
-socket.on("laps:results", (drivers) => {
-  renderLeaderboard(drivers);
+socket.on("race:state", (state) => {
+  // console.log("Received race state:", state);
+  // renderLeaderboard(state.lapResults);
+  renderRaceMode(state.mode);
+  // updateCountdown(state);
 });
 
 function formatLapTime(milliseconds) {
@@ -71,25 +74,26 @@ function renderLeaderboard(drivers) {
   });
 }
 
-// when Race Controller starts race this will triggered
-// I thought about using setinterval here when I get race start but there are
-// scenarios where the race can be paused or stopped or interrupted
-// or race can finish earlier than expected so I think it's better to get the remaining time from the server
+
 function renderCountdown(remainingSeconds) {
   const minutes = Math.floor(remainingSeconds / 60);
   const seconds = remainingSeconds % 60;
 
   raceTimer.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
-// socket.on("race:timer", (remainingSeconds) => {
-//   renderCountdown(remainingSeconds);
-// });
 
 function renderRaceMode(mode) {
-  raceMode.textContent = mode.toLowerCase();
-  raceMode.dataset.mode = mode.toLowerCase();
+  raceMode.textContent = mode;
+  raceMode.dataset.mode = mode.toLowerCase(); 
 }
 
 renderCountdown(59);
 
-renderRaceMode("Danger");
+renderLeaderboard(
+  Array.from({ length: 8 }, (_, index) => ({
+    carNumber: index + 1,
+    driverName: `Driver someone ${index + 1}`,
+    fastestLapMs: 12500 + index * 1000,
+    currentLap: index + 1,
+  }))
+);
