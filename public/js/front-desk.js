@@ -12,16 +12,15 @@ const driverError = document.getElementById("driver-error");
 
 let selectedSessionId = null;
 let editingDriverId = null;
-// Only a reply for the current form revision can update the form.
-let driverFormRevision = 0;
-let pendingDriverRequestId = null;
+// Only the pending request for the current draft can update the form.
+let pendingDriverSave = null;
 
 addButton.addEventListener("click", () => {
   staffSocket.emit("sessions:create");
 });
 
 driverNameInput.addEventListener("input", () => {
-  driverFormRevision += 1;
+  pendingDriverSave = null;
 });
 
 cancelDriverEditButton.addEventListener("click", () => {
@@ -31,7 +30,7 @@ cancelDriverEditButton.addEventListener("click", () => {
 
 driverForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  if (pendingDriverRequestId === driverFormRevision) {
+  if (pendingDriverSave !== null) {
     return;
   }
   driverError.textContent = "";
@@ -42,56 +41,37 @@ driverForm.addEventListener("submit", (event) => {
   }
 
   if (name === "") {
-    driverError.textContent = "Enter a driver name.";
-    driverNameInput.focus();
+    showDriverError("Enter a driver name.");
     return;
   }
 
-  driverFormRevision += 1;
-  const request = {
-    sessionId: selectedSessionId,
-    name,
-    requestId: driverFormRevision,
-  };
-  pendingDriverRequestId = request.requestId;
-
+  const request = { sessionId: selectedSessionId, name };
+  let eventName = "drivers:add";
   if (editingDriverId !== null) {
-    staffSocket.emit("drivers:rename", {
-      ...request,
-      driverId: editingDriverId,
-    });
-    return;
+    eventName = "drivers:rename";
+    request.driverId = editingDriverId;
   }
 
-  staffSocket.emit("drivers:add", request);
+  pendingDriverSave = request;
+  staffSocket.emit(eventName, request, (result) => {
+    if (pendingDriverSave !== request) {
+      return;
+    }
+    pendingDriverSave = null;
+
+    if (result.ok) {
+      resetDriverForm();
+    } else {
+      showDriverError(result.error);
+    }
+  });
 });
 
 staffSocket.on("sessions:upcoming", renderSessions);
 staffSocket.on("drivers:error", showDriverError);
-staffSocket.on("drivers:renamed", handleDriverSaved);
-staffSocket.on("drivers:added", handleDriverSaved);
-staffSocket.on("drivers:save-error", ({ requestId, message }) => {
-  if (finishDriverRequest(requestId)) {
-    showDriverError(message);
-  }
-});
 staffSocket.on("disconnect", () => {
-  pendingDriverRequestId = null;
+  pendingDriverSave = null;
 });
-
-function handleDriverSaved(requestId) {
-  if (finishDriverRequest(requestId)) {
-    resetDriverForm();
-  }
-}
-
-function finishDriverRequest(requestId) {
-  if (requestId !== pendingDriverRequestId) {
-    return false;
-  }
-  pendingDriverRequestId = null;
-  return requestId === driverFormRevision;
-}
 
 function showDriverError(message) {
   driverError.textContent = message;
@@ -99,7 +79,7 @@ function showDriverError(message) {
 }
 
 function resetDriverForm() {
-  driverFormRevision += 1;
+  pendingDriverSave = null;
   editingDriverId = null;
   driverNameInput.value = "";
   driverError.textContent = "";
@@ -167,7 +147,7 @@ function renderDrivers(session) {
     editButton.type = "button";
     editButton.textContent = "Edit";
     editButton.addEventListener("click", () => {
-      driverFormRevision += 1;
+      pendingDriverSave = null;
       editingDriverId = driver.id;
       driverNameInput.value = driver.name;
       driverSubmitButton.textContent = "Save Name";

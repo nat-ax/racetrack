@@ -6,10 +6,20 @@ let nextDriverId = 4;
 
 export function registerFrontDeskHandlers(namespace) {
   namespace.on("connection", (socket) => {
-    const emitDriverSaveError = (request, message) => {
-      socket.emit("drivers:save-error", {
-        requestId: request?.requestId,
-        message,
+    const onDriverSave = (eventName, saveDriver) => {
+      socket.on(eventName, (request, acknowledge) => {
+        if (typeof request === "function") {
+          acknowledge = request;
+          request = undefined;
+        }
+
+        const result = saveDriver(request);
+        if (result.ok) {
+          syncScreens({ queueChanged: true });
+        }
+        if (typeof acknowledge === "function") {
+          acknowledge(result);
+        }
       });
     };
 
@@ -36,25 +46,22 @@ export function registerFrontDeskHandlers(namespace) {
 
       syncScreens({ queueChanged: true });
     });
-    socket.on("drivers:rename", (request) => {
-      if (typeof request?.name !== "string" || request.name.trim() === "") {
-        emitDriverSaveError(request, "Enter a valid driver name.");
-        return;
+    onDriverSave("drivers:rename", (request) => {
+      const name = typeof request?.name === "string" ? request.name.trim() : "";
+      if (name === "") {
+        return { ok: false, error: "Enter a valid driver name." };
       }
-      const name = request.name.trim();
       const session = upcomingSessions.find(
         (session) => session.id === request.sessionId,
       );
       if (!session) {
-        emitDriverSaveError(request, "This session is no longer available.");
-        return;
+        return { ok: false, error: "This session is no longer available." };
       }
       const driver = session.drivers.find(
         (driver) => driver.id === request.driverId,
       );
       if (!driver) {
-        emitDriverSaveError(request, "This driver doesn't exist");
-        return;
+        return { ok: false, error: "This driver doesn't exist" };
       }
       const nameTaken = session.drivers.some(
         (other) =>
@@ -62,27 +69,23 @@ export function registerFrontDeskHandlers(namespace) {
           other.name.toLowerCase() === name.toLowerCase(),
       );
       if (nameTaken) {
-        emitDriverSaveError(request, "This driver exists already");
-        return;
+        return { ok: false, error: "This driver exists already" };
       }
 
       driver.name = name;
-      syncScreens({ queueChanged: true });
-      socket.emit("drivers:renamed", request.requestId);
+      return { ok: true };
     });
-    socket.on("drivers:add", (request) => {
-      if (typeof request?.name !== "string" || request.name.trim() === "") {
-        emitDriverSaveError(request, "Enter a driver name.");
-        return;
+    onDriverSave("drivers:add", (request) => {
+      const name = typeof request?.name === "string" ? request.name.trim() : "";
+      if (name === "") {
+        return { ok: false, error: "Enter a driver name." };
       }
 
-      const name = request.name.trim();
       const session = upcomingSessions.find(
         (session) => session.id === request.sessionId,
       );
       if (!session) {
-        emitDriverSaveError(request, "This session is no longer available.");
-        return;
+        return { ok: false, error: "This session is no longer available." };
       }
 
       const nameExists = session.drivers.some(
@@ -90,16 +93,14 @@ export function registerFrontDeskHandlers(namespace) {
       );
 
       if (nameExists) {
-        emitDriverSaveError(
-          request,
-          "This driver name is already in the session.",
-        );
-        return;
+        return {
+          ok: false,
+          error: "This driver name is already in the session.",
+        };
       }
 
       if (session.drivers.length >= 8) {
-        emitDriverSaveError(request, "This session already has 8 drivers.");
-        return;
+        return { ok: false, error: "This session already has 8 drivers." };
       }
 
       const carNumbers = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -111,8 +112,7 @@ export function registerFrontDeskHandlers(namespace) {
       );
       session.drivers.push({ id: nextDriverId, name, carNumber });
       nextDriverId += 1;
-      syncScreens({ queueChanged: true });
-      socket.emit("drivers:added", request.requestId);
+      return { ok: true };
     });
     socket.on("drivers:remove", (request) => {
       const session = upcomingSessions.find(
