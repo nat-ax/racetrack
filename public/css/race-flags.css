@@ -1,6 +1,7 @@
 #race-flag {
   position: fixed;
   inset: 0;
+  background-color: var(--danger-color);
 }
 
 #race-flag[data-mode="safe"] {
@@ -25,6 +26,14 @@
   top: 1rem;
   right: 1rem;
   padding: 0.5rem 1rem;
+  border: 1px solid var(--primary-color);
+  background-color: var(--primary-color);
+  color: var(--text-color);
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   cursor: pointer;
 }
 

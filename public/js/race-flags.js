@@ -8,12 +8,11 @@ fullscreenButton.addEventListener("click", async () => {
     await document.exitFullscreen();
   }
 });
+socket.on("race:state", (state) => {
+  renderRaceMode(state.mode);
+});
 function renderRaceMode(mode) {
   raceFlag.dataset.mode = mode.toLowerCase();
 }
 
-// TODO: Replace mock mode with live Socket.IO data.
-// socket.on("raceMode", (mode) => {
-//   renderRaceMode(mode);
-// });
-renderRaceMode("Finish");
+// renderRaceMode("Finish");
