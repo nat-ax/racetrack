@@ -99,14 +99,18 @@ function renderSessions(sessions) {
   for (const session of sessions) {
     const item = document.createElement("li");
     const button = document.createElement("button");
+    button.className = "fd-session-button";
     button.type = "button";
+    button.value = String(session.id);
     button.textContent = session.name;
+    button.setAttribute("aria-controls", "current-session");
 
     button.addEventListener("click", () => {
       renderDrivers(session);
     });
 
     const removeButton = document.createElement("button");
+    removeButton.className = "fd-session-remove";
     removeButton.type = "button";
     removeButton.textContent = "Remove";
 
@@ -144,11 +148,21 @@ function renderDrivers(session) {
     resetDriverForm();
   }
   selectedSessionId = session.id;
-  driversHeading.textContent = `Drivers — ${session.name}`;
+  for (const button of sessionList.querySelectorAll(".fd-session-button")) {
+    button.setAttribute("aria-pressed", button.value === String(session.id));
+  }
+  driversHeading.textContent = session.name;
   driverList.replaceChildren();
   for (const driver of session.drivers) {
     const item = document.createElement("li");
-    item.textContent = `${driver.name} · Car ${driver.carNumber}`;
+    const name = document.createElement("span");
+    name.className = "fd-driver-name";
+    name.textContent = driver.name;
+    const car = document.createElement("span");
+    car.className = "fd-car-number";
+    car.textContent = `Car ${driver.carNumber}`;
+    const actions = document.createElement("div");
+    actions.className = "fd-driver-actions";
 
     const editButton = document.createElement("button");
     editButton.type = "button";
@@ -171,7 +185,8 @@ function renderDrivers(session) {
       });
     });
 
-    item.append(editButton, removeDriverButton);
+    actions.append(editButton, removeDriverButton);
+    item.append(name, actions, car);
     driverList.append(item);
   }
   driverForm.hidden = false;
