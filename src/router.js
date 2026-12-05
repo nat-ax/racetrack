@@ -38,6 +38,12 @@ pageRouter.get("/race-flags", (_req, res) => {
     title: "Race Flag",
     css: "/css/race-flags.css",
     script: "/js/race-flags.js",
+//TODO: add this to public interfaces once leaderboard pr is merged
+pageRouter.get("/next-race", (_req, res) => {
+  res.render("next-race", {
+    title: "Next Race",
+    css: "/css/next-race.css",
+    script: "/js/next-race.js",
   });
 });
 export default pageRouter;

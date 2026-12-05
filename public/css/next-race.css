@@ -1,0 +1,123 @@
+.next-race {
+  width: 90%;
+  margin: 0 auto;
+  padding: 2rem 0;
+  color: var(--text-color);
+  font-family: system-ui, sans-serif;
+}
+
+.next-race-header {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.session-info {
+  margin: 1rem 0;
+  padding: 1rem;
+  background-color: var(--surface-color);
+  border: 1px solid var(--border-color);
+}
+
+.session-info h2 {
+  font-size: 1rem;
+  color: var(--text-muted-color);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+#session-name {
+  font-size: 3rem;
+  font-weight: 700;
+}
+
+#paddock-message {
+  margin: 1rem 0;
+  padding: 1rem;
+  background-color: var(--hazard-color);
+  color: var(--bg-color);
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.next-race-drivers table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.5rem;
+  background-color: var(--surface-color);
+  border: 1px solid var(--border-color);
+}
+
+.next-race-drivers th,
+.next-race-drivers td {
+  padding: 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.next-race-drivers th {
+  background-color: var(--surface-raised-color);
+  color: var(--text-muted-color);
+  text-transform: uppercase;
+}
+
+.next-race-drivers td:first-child {
+  width: 25%;
+  color: var(--accent-color);
+  font-weight: 700;
+}
+
+.next-race-drivers td:last-child {
+  overflow-wrap: anywhere;
+}
+
+#fullscreen-button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--primary-color);
+  background-color: var(--primary-color);
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+#connection-status {
+  margin: 1rem 0;
+  padding: 0.75rem;
+  border: 1px solid var(--hazard-color);
+  background-color: var(--surface-color);
+  color: var(--hazard-color);
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .next-race {
+    width: 96%;
+    padding: 0.75rem 0;
+  }
+
+  #session-name {
+    font-size: 2rem;
+  }
+
+  #paddock-message {
+    font-size: 1rem;
+  }
+
+  .next-race-drivers table {
+    font-size: 1rem;
+  }
+
+  .next-race-drivers th,
+  .next-race-drivers td {
+    padding: 0.75rem;
+  }
+
+  #fullscreen-button {
+    font-size: 0.8rem;
+  }
+}

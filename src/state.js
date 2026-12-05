@@ -13,8 +13,14 @@ export const upcomingSessions = [
     id: 1,
     name: "Race 1",
     drivers: [
-      { id: 1, name: "Nati", carNumber: 1 },
+      { id: 1, name: "Natti", carNumber: 1 },
       { id: 2, name: "Fatih", carNumber: 2 },
+      { id: 3, name: "Wei", carNumber: 3 },
+      { id: 4, name: "Michael Schumacher", carNumber: 4 },
+      { id: 5, name: "Lewis Hamilton", carNumber: 5 },
+      { id: 6, name: "Juan Manuel Fangio", carNumber: 6 },
+      { id: 7, name: "Ayrton Senna", carNumber: 7 },
+      { id: 8, name: "Jim Clark", carNumber: 8 },
     ],
   },
   {

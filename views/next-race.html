@@ -1,0 +1,34 @@
+<main class="next-race">
+  <header class="next-race-header">
+    <h1>Next Race</h1>
+    <button type="button" id="fullscreen-button">Fullscreen</button>
+  </header>
+
+  <section class="session-info">
+    <h2>Upcoming session</h2>
+    <p id="session-name">Waiting for race data...</p>
+  </section>
+
+  <p id="connection-status" role="status" hidden>
+    Connection lost. Reconnecting…
+  </p>
+
+  <p id="paddock-message" hidden>Please proceed to the paddock</p>
+
+  <section
+    class="next-race-drivers"
+    id="next-race-drivers"
+    aria-label="Next race drivers"
+    hidden
+  >
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Car</th>
+          <th scope="col">Driver</th>
+        </tr>
+      </thead>
+      <tbody id="next-race-body"></tbody>
+    </table>
+  </section>
+</main>
