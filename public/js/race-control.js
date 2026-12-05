@@ -92,12 +92,17 @@ function setErrorMessage(message = "") {
   errorBanner.hidden = !message;
 }
 
+function handleCommandReply(timeoutError, commandError) {
+  if (!staffSocket.connected) return;
+  setErrorMessage(timeoutError ? "Command not confirmed." : commandError);
+}
+
 startRaceBtn.addEventListener("click", () => {
   if (!staffSocket.connected || !state?.nextSession) return;
   staffSocket.emit(
     "race:start",
     { sessionId: state.nextSession.id },
-    setErrorMessage,
+    handleCommandReply,
   );
 });
 
@@ -107,7 +112,7 @@ for (const button of modeButtons) {
     staffSocket.emit(
       "race:mode",
       { sessionId: state.activeSession.id, mode: button.dataset.mode },
-      setErrorMessage,
+      handleCommandReply,
     );
   });
 }
@@ -117,7 +122,7 @@ endSessionBtn.addEventListener("click", () => {
   staffSocket.emit(
     "race:end",
     { sessionId: state.activeSession.id },
-    setErrorMessage,
+    handleCommandReply,
   );
 });
 

@@ -6,6 +6,7 @@ const staffScreen = document.querySelector("#staff-screen");
 const submitButton = authForm.querySelector("button");
 
 export const staffSocket = io(authForm.dataset.namespace, {
+  ackTimeout: 3000,
   autoConnect: false,
   reconnection: false,
   transports: ["websocket"],
