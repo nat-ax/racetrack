@@ -35,3 +35,9 @@
 - **Asked** — Help with moving Front Desk and Lap-line Tracker handlers to its own designated files. Add and update JSDocs.
 - **Kept** — JSDocs. Most of the Front Desk and Lap-line Tracker moved code.
 - **Changed or rejected** — Adjust Front Desk and Lap-line Tracker commands according to updated data flow.
+
+## 7. Add Race Control socket commands on client side
+
+- **Asked** — Help with timer implementation, error handling. Update/add JSDocs.
+- **Kept** — Time offset formula. JSDocs.
+- **Changed or rejected** — Rejected error handling.
