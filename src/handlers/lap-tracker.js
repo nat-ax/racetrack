@@ -5,8 +5,10 @@ export function registerLapTrackerHandlers(namespace) {
   namespace.on("connection", (socket) => {
     socket.emit("race:state", getState());
     socket.on("laps:crossing", (request, acknowledge) => {
+      const reply = typeof acknowledge === "function" ? acknowledge : undefined;
+
       if (race.phase === "idle") {
-        acknowledge?.({
+        reply?.({
           error: race.prevSession
             ? "The race session has ended."
             : "No active race session.",
@@ -15,14 +17,14 @@ export function registerLapTrackerHandlers(namespace) {
       }
 
       if (request?.sessionId !== race.activeSession.id) {
-        acknowledge?.({ error: "That race session is no longer active." });
+        reply?.({ error: "That race session is no longer active." });
         return;
       }
 
       const carNumber = request.carNumber;
       const car = lapStateByCar.get(carNumber);
       if (car === undefined) {
-        acknowledge?.({ error: "That car is not in the current race." });
+        reply?.({ error: "That car is not in the current race." });
         return;
       }
 
@@ -47,7 +49,7 @@ export function registerLapTrackerHandlers(namespace) {
         fastestLapMs: car.fastestLapMs,
       });
       syncScreens();
-      acknowledge?.({
+      reply?.({
         carNumber,
         currentLap: car.currentLap,
         fastestLapMs: car.fastestLapMs,

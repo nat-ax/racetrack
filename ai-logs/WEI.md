@@ -77,3 +77,9 @@
 - **Asked:** Style the Lap-line Tracker to match Front Desk.
 - **Kept:** I accepted the shared race banner, dark panel, and red checkered styling. I kept the large, number-only buttons, arranged in four columns in tablet landscape and two in portrait. I verified both layouts and the crossing and end-of-session feedback in a preview that included PR #43.
 - **Changed or rejected:** No further changes or rejected suggestions were recorded for this styling proposal.
+
+## 14. Address Lap-line Tracker review findings
+
+- **Asked:** Keep crossing warnings visible by car, rebuild the roster after reconnecting, and validate the acknowledgement callback before using it.
+- **Kept:** Separated warnings from the lap summary so a later tap cannot hide an earlier warning. Reset the roster on disconnect because session IDs can repeat after restart. Treated non-function acknowledgements as absent so valid crossings can still be recorded.
+- **Changed or rejected:** No further changes or rejected suggestions were recorded for this styling proposal.

@@ -32,13 +32,28 @@
   content: "";
 }
 
-#crossing-status {
-  min-height: 1.5em;
-  margin-top: 0.5rem;
+#crossing-status,
+#crossing-pending,
+#crossing-warnings {
   color: var(--text-muted-color);
   font-size: clamp(0.875rem, 1.7vmin, 1.125rem);
   line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+#crossing-status {
+  min-height: 1.5em;
+}
+
+#crossing-status,
+#crossing-pending:not(:empty),
+#crossing-warnings:not(:empty) {
+  margin-top: 0.5rem;
+}
+
+#crossing-warnings {
+  color: var(--hazard-color);
+  list-style: none;
 }
 
 .lt-panel:has(#car-buttons:empty) #crossing-status:empty,

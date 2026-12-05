@@ -3,10 +3,23 @@ import { staffSocket } from "./auth.js";
 const activeRaceName = document.getElementById("active-race-name");
 const carButtons = document.getElementById("car-buttons");
 const crossingStatus = document.getElementById("crossing-status");
+const crossingPending = document.getElementById("crossing-pending");
+const crossingWarnings = document.getElementById("crossing-warnings");
 
 let displayedSessionId;
 
 staffSocket.on("race:state", renderRace);
+staffSocket.on("disconnect", () => {
+  displayedSessionId = undefined;
+  clearCrossingDisplay();
+});
+
+function clearCrossingDisplay() {
+  carButtons.replaceChildren();
+  crossingStatus.textContent = "";
+  crossingPending.textContent = "";
+  crossingWarnings.replaceChildren();
+}
 
 function renderRace({ activeSession, prevSession }) {
   activeRaceName.textContent =
@@ -19,40 +32,53 @@ function renderRace({ activeSession, prevSession }) {
   }
 
   displayedSessionId = sessionId;
-  carButtons.replaceChildren();
-  crossingStatus.textContent = "";
+  clearCrossingDisplay();
 
   if (activeSession === null) {
     return;
   }
 
   let latestCrossing = 0;
-  for (const driver of activeSession.drivers) {
+  let latestSuccessfulCrossing = 0;
+  const warningsByCar = new Map();
+  for (const { carNumber } of activeSession.drivers) {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = String(driver.carNumber);
+    button.textContent = String(carNumber);
 
     button.addEventListener("click", () => {
       const crossing = ++latestCrossing;
-      crossingStatus.textContent = `Recording crossing for Car ${driver.carNumber}…`;
+      crossingPending.textContent = `Recording crossing for Car ${carNumber}…`;
       staffSocket.emit(
         "laps:crossing",
-        { sessionId: activeSession.id, carNumber: driver.carNumber },
+        { sessionId, carNumber },
         (err, result) => {
-          if (displayedSessionId !== sessionId || crossing !== latestCrossing) {
+          if (!carButtons.contains(button)) {
             return;
           }
 
-          if (err) {
-            crossingStatus.textContent = `Crossing not confirmed for Car ${driver.carNumber}.`;
+          if (crossing === latestCrossing) {
+            crossingPending.textContent = "";
+          }
+
+          const warning =
+            err || !result ? "Crossing not confirmed." : result.error;
+          if (warning) {
+            let item = warningsByCar.get(carNumber);
+            if (!item) {
+              item = document.createElement("li");
+              warningsByCar.set(carNumber, item);
+              crossingWarnings.append(item);
+            }
+            item.textContent = `Car ${carNumber}: ${warning}`;
             return;
           }
 
-          if (result.error) {
-            crossingStatus.textContent = result.error;
+          if (crossing < latestSuccessfulCrossing) {
             return;
           }
 
+          latestSuccessfulCrossing = crossing;
           const fastest =
             result.fastestLapMs === null ? "—" : `${result.fastestLapMs} ms`;
 
