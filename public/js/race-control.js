@@ -1,38 +1,12 @@
-import { formatTime } from "./time.js";
+import { staffSocket } from "./auth.js";
+import { renderTimer, stopTimer } from "./time.js";
 
-// TODO: Remove sampleQueue once implemented
-const sampleQueue = [
-  {
-    id: "session-1",
-    name: "Race 1",
-    drivers: [
-      { name: "Nati", carNumber: 1 },
-      { name: "Fatih", carNumber: 2 },
-      { name: "Wei", carNumber: 3 },
-    ],
-  },
-  {
-    id: "session-2",
-    name: "Race 2",
-    drivers: [
-      { name: "Kinuski", carNumber: 1 },
-      { name: "Smetana", carNumber: 2 },
-    ],
-  },
-];
-
-// TODO: Replace hardcoded values once implemented
-const state = {
-  phase: "idle", // "idle" | "racing" | "finished"
-  mode: "Danger", // "Safe" | "Hazard" | "Danger" | "Finish"
-  remainingSeconds: 600,
-  activeSession: null,
-  nextSession: sampleQueue[0] ?? null,
-};
+let state = null;
 
 const currentMode = document.getElementById("current-mode");
 const timerBox = document.getElementById("timer-box");
 const raceTimer = document.getElementById("race-timer");
+const errorBanner = document.getElementById("rc-error");
 
 const emptyView = document.getElementById("empty-view");
 const briefingView = document.getElementById("briefing-view");
@@ -86,7 +60,7 @@ function renderBriefing(session) {
 }
 
 function renderControls() {
-  activeSessionName.textContent = state.activeSession.name;
+  activeSessionName.textContent = state.activeSession?.name ?? "";
 
   for (const button of modeButtons) {
     const isCurrentMode = button.dataset.mode === state.mode;
@@ -97,16 +71,14 @@ function renderControls() {
 function render() {
   currentMode.textContent = state.mode;
   currentMode.dataset.mode = state.mode;
-
   timerBox.hidden = state.phase === "idle";
-  raceTimer.textContent = formatTime(state.remainingSeconds);
 
   if (state.phase === "racing") {
     showView(controlsView);
     renderControls();
   } else if (state.phase === "finished") {
     showView(finishView);
-    finishedSessionName.textContent = state.activeSession.name;
+    finishedSessionName.textContent = state.activeSession?.name ?? "";
   } else if (state.nextSession) {
     showView(briefingView);
     renderBriefing(state.nextSession);
@@ -115,39 +87,58 @@ function render() {
   }
 }
 
-// TODO: Replace with staffSocket connection
-startRaceBtn.addEventListener("click", () => {
-  if (!state.nextSession || state.nextSession.drivers.length === 0) return;
+function setErrorMessage(message = "") {
+  errorBanner.textContent = message;
+  errorBanner.hidden = !message;
+}
 
-  sampleQueue.shift();
-  state.activeSession = state.nextSession;
-  state.nextSession = sampleQueue[0] ?? null;
-  state.phase = "racing";
-  state.mode = "Safe";
-  state.remainingSeconds = 600;
-  render();
+function handleCommandReply(timeoutError, commandError) {
+  if (!staffSocket.connected) return;
+  setErrorMessage(timeoutError ? "Command not confirmed." : commandError);
+}
+
+startRaceBtn.addEventListener("click", () => {
+  if (!staffSocket.connected || !state?.nextSession) return;
+  staffSocket.emit(
+    "race:start",
+    { sessionId: state.nextSession.id },
+    handleCommandReply,
+  );
 });
 
 for (const button of modeButtons) {
   button.addEventListener("click", () => {
-    if (state.phase !== "racing") return;
-
-    state.mode = button.dataset.mode;
-    if (state.mode === "Finish") {
-      state.phase = "finished";
-      state.remainingSeconds = 0;
-    }
-    render();
+    if (!staffSocket.connected || !state?.activeSession) return;
+    staffSocket.emit(
+      "race:mode",
+      { sessionId: state.activeSession.id, mode: button.dataset.mode },
+      handleCommandReply,
+    );
   });
 }
 
 endSessionBtn.addEventListener("click", () => {
-  if (state.phase !== "finished") return;
+  if (!staffSocket.connected || !state?.activeSession) return;
+  staffSocket.emit(
+    "race:end",
+    { sessionId: state.activeSession.id },
+    handleCommandReply,
+  );
+});
 
-  state.activeSession = null;
-  state.phase = "idle";
-  state.mode = "Danger";
+staffSocket.on("race:state", (nextState) => {
+  if (state?.phase !== nextState.phase || state?.endsAt !== nextState.endsAt) {
+    renderTimer(raceTimer, nextState);
+  }
+
+  state = nextState;
   render();
 });
 
-render();
+staffSocket.on("disconnect", () => {
+  state = null;
+  showView(null);
+  timerBox.hidden = true;
+  stopTimer();
+  setErrorMessage();
+});
