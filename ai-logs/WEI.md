@@ -65,3 +65,9 @@
 - **Asked:** Check my code and tested it with edge cases.
 - **Kept:** I used the acknowledgement to show the server's error for an invalid car or a stale or ended session.
 - **Changed or rejected:** After comparing `race.phase === "idle"` with the suggested `activeSession === null` check, I kept the existing phase check because it fits the current lifecycle and lets cars keep recording crossings during `Finish`.
+
+## 12. Handle crossing acknowledgement timeouts
+
+- **Asked:** Add a three-second timeout to `laps:crossing` and handle missing acknowledgements, server errors, and successful crossings separately.
+- **Kept:** Kept the server's validation messages and the existing display for a recorded lap and fastest time.
+- **Changed or rejected:** Applied the timeout to `laps:crossing` so it works independently of the shared socket configuration. Showed a pending message until the server replies and ignored old replies so they cannot overwrite the latest crossing status or appear in another session.
