@@ -1,3 +1,7 @@
+.site-banner-title {
+  animation: none;
+}
+
 /* Mobile-centered layout for the Safety Official's (Race Control) phone screen */
 .race-control {
   width: min(100%, 30rem);

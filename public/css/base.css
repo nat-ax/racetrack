@@ -41,7 +41,7 @@
 }
 
 body {
-  --banner-height: clamp(10.5rem, 21vw, 25rem);
+  --banner-height: clamp(5.37rem, 21vw, 25rem);
   --banner-gutter: clamp(1rem, 3.45vw, 4rem);
   --banner-title-size: clamp(1.95rem, 5.3vw, 6rem);
   --banner-title-top: calc(var(--banner-height) * 0.23);
