@@ -5,6 +5,7 @@ const raceTimer = document.getElementById("race-timer");
 const tableBody = document.getElementById("leader-board-body"); //for later
 const raceMode = document.getElementById("race-mode");
 const connectionStatus = document.getElementById("connection-status");
+const raceResults = document.getElementById("race-results");
 let countdownInterval = null;
 fullscreenButton.addEventListener("click", async () => {
   if (!document.fullscreenElement) {
@@ -17,8 +18,17 @@ fullscreenButton.addEventListener("click", async () => {
 socket.on("disconnect", () => {
   connectionStatus.hidden = false;
 });
+socket.on("connect_error", handleConnectionLoss);
 socket.on("server:ready", (message) => {
   console.log(message);
+});
+//temporary
+socket.io.on("reconnect_attempt", (attempt) => {
+  console.log("Reconnection attempt:", attempt);
+});
+
+socket.on("connect_error", (error) => {
+  console.log("Connection error:", error.message);
 });
 socket.on("race:state", (state) => {
   // console.log("Received race state:", state);
@@ -27,7 +37,16 @@ socket.on("race:state", (state) => {
   updateCountdown(state);
   connectionStatus.hidden = true;
 });
+function handleConnectionLoss() {
+  connectionStatus.hidden = false;
+  raceResults.hidden = true;
+  clearInterval(countdownInterval);
+  countdownInterval = null;
 
+  raceTimer.textContent = "—";
+  raceMode.textContent = "Waiting for race state…";
+  delete raceMode.dataset.mode;
+}
 function formatLapTime(milliseconds) {
   if (milliseconds === null) {
     return "—";
@@ -54,6 +73,7 @@ function sortDrivers(drivers) {
 }
 
 function renderLeaderboard(drivers) {
+  raceResults.hidden = drivers.length === 0;
   const sortedDrivers = sortDrivers(drivers);
 
   tableBody.replaceChildren();
@@ -119,12 +139,3 @@ function updateCountdown(state) {
   countdownInterval = setInterval(tick, 1000);
   tick();
 }
-
-// renderLeaderboard(
-//   Array.from({ length: 8 }, (_, index) => ({
-//     carNumber: index + 1,
-//     driverName: `Driver someone ${index + 1}`,
-//     fastestLapMs: 12500 + index * 1000,
-//     currentLap: index + 1,
-//   })),
-// );

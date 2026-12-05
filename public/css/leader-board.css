@@ -152,45 +152,6 @@
 
 /* Mobile displays */
 
-@media (max-width: 600px) {
-  .leader-board {
-    width: 96%;
-    padding: 1rem 0;
-  }
-
-  .race-status {
-    margin: 1rem 0;
-    padding: 0.75rem;
-    gap: 1rem;
-  }
-
-  .race-timer h2,
-  .race-mode h2 {
-    font-size: 0.75rem;
-  }
-
-  .race-timer p,
-  .race-mode p {
-    font-size: 1.5rem;
-  }
-
-  #race-mode {
-    padding: 0.3rem 0.6rem;
-  }
-
-  .race-results table {
-    font-size: 0.85rem;
-  }
-
-  .race-results th,
-  .race-results td {
-    padding: 0.5rem 0.25rem;
-  }
-
-  #fullscreen-button {
-    font-size: 0.85rem;
-  }
-}
 @media (max-height: 750px) and (min-width: 601px) {
   body:has(.leader-board) {
     --banner-height: 9rem;
@@ -225,6 +186,8 @@
     padding: 0.5rem 0.75rem;
   }
 }
+/* Mobile displays */
+
 @media (max-width: 600px) {
   .leader-board {
     width: 96%;
@@ -253,7 +216,7 @@
   }
 
   .race-results table {
-    table-layout: fixed;
+    table-layout: auto;
     font-size: 0.8rem;
   }
 
@@ -263,28 +226,10 @@
   }
 
   .race-results th {
+    font-size: 0.7rem;
     letter-spacing: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .race-results th:nth-child(1) {
-    width: 16%;
-  }
-
-  .race-results th:nth-child(2) {
-    width: 10%;
-  }
-
-  .race-results th:nth-child(3) {
-    width: 33%;
-  }
-
-  .race-results th:nth-child(4) {
-    width: 25%;
-  }
-
-  .race-results th:nth-child(5) {
-    width: 16%;
+    overflow-wrap: normal;
+    word-break: normal;
   }
 
   #fullscreen-button {
