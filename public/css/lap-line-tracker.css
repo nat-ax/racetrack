@@ -1,0 +1,115 @@
+.lap-line-tracker {
+  padding: clamp(1rem, 3vw, 3.5rem) var(--banner-gutter);
+  border-top: 1px solid var(--border-color);
+  font-family: system-ui, sans-serif;
+}
+
+.lt-panel {
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 2.25vw, 2.5rem);
+  border: 1px solid var(--border-color);
+  background: linear-gradient(125deg, #171717, #101010);
+}
+
+#active-race-name {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  color: var(--accent-color);
+  font:
+    italic 800 clamp(1.5rem, 3vw, 3rem) / 1.1 "Barlow Semi Condensed",
+    system-ui,
+    sans-serif;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+#active-race-name::after {
+  flex: 0 0 clamp(1.5rem, 2.7vw, 3rem);
+  height: 0.2rem;
+  background-color: var(--primary-color);
+  content: "";
+}
+
+#crossing-status {
+  min-height: 1.5em;
+  margin-top: 0.5rem;
+  color: var(--text-muted-color);
+  font-size: clamp(0.875rem, 1.7vmin, 1.125rem);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.lt-panel:has(#car-buttons:empty) #crossing-status:empty,
+#car-buttons:empty {
+  display: none;
+}
+
+#car-buttons {
+  --lt-gap: clamp(0.55rem, 1.5vmin, 1.25rem);
+  --lt-tile-width: calc((100% - 3 * var(--lt-gap)) / 4);
+
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, max(5rem, var(--lt-tile-width))), 1fr)
+  );
+  gap: var(--lt-gap);
+  margin-top: clamp(0.75rem, 1.5vw, 1.5rem);
+}
+
+#car-buttons button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: clamp(5rem, 15vmin, 10.5rem);
+  border: 1px solid var(--primary-color);
+  background: linear-gradient(110deg, var(--surface-raised-color), #101010);
+  color: var(--text-color);
+  font:
+    italic 800 clamp(2.25rem, 7vmin, 5rem) / 1 "Barlow Semi Condensed",
+    system-ui,
+    sans-serif;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#car-buttons button::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 -2rem 0 30%;
+  background:
+    linear-gradient(to right, #19191b, transparent 80%),
+    repeating-conic-gradient(#19191b 0% 25%, #7e1725 0% 50%) 0 0 / 4.5rem 2.5rem;
+  opacity: 0.65;
+  transform: skewX(-27deg);
+  content: "";
+}
+
+#car-buttons button:is(:hover, :focus-visible, :active) {
+  border-color: var(--accent-color);
+}
+
+#car-buttons button:is(:hover, :active)::before {
+  opacity: 1;
+}
+
+#car-buttons button:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: -3px;
+}
+
+@media (max-width: 48rem) {
+  #app:has(.lap-line-tracker) {
+    --banner-height: max(6.75rem, 21vw);
+  }
+}
+
+@media (max-width: 42rem), (orientation: portrait) {
+  #car-buttons {
+    --lt-tile-width: calc((100% - var(--lt-gap)) / 2);
+  }
+}

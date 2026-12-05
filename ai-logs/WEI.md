@@ -71,3 +71,9 @@
 - **Asked:** Add a three-second timeout to `laps:crossing` and handle missing acknowledgements, server errors, and successful crossings separately.
 - **Kept:** Kept the server's validation messages and the existing display for a recorded lap and fastest time.
 - **Changed or rejected:** Used the shared three-second timeout from PR #43 so `laps:crossing` uses the same timeout as other staff commands. Showed a pending message until the server replies and ignored old replies so they cannot overwrite the latest crossing status or appear in another session.
+
+## 13. Style the Lap-line Tracker
+
+- **Asked:** Style the Lap-line Tracker to match Front Desk.
+- **Kept:** I accepted the shared race banner, dark panel, and red checkered styling. I kept the large, number-only buttons, arranged in four columns in tablet landscape and two in portrait. I verified both layouts and the crossing and end-of-session feedback in a preview that included PR #43.
+- **Changed or rejected:** No further changes or rejected suggestions were recorded for this styling proposal.

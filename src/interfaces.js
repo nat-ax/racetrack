@@ -20,6 +20,7 @@ export const staffInterfaces = [
     title: "Lap-line Tracker",
     keyName: "LAP_TRACKER_KEY",
     view: "lap-line-tracker",
+    css: "/css/lap-line-tracker.css",
     script: "/js/lap-line-tracker.js",
   },
 ];
