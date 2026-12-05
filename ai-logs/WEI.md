@@ -65,9 +65,3 @@
 - **Asked:** Can Socket.IO acknowledgements replace Front Desk's separate save replies and request IDs? Show me how to simplify the form and explain.
 - **Kept:** I adopted one acknowledgement flow for adding and renaming drivers. I followed the suggestion to broadcast the updated roster after a successful save so other Front Desk tabs still receive it.
 - **Changed or rejected:** I replaced the earlier two-counter approach with a reference to the pending request. This blocks repeat submits of an unchanged draft, lets staff submit a new draft, and prevents an old reply from changing it. I left driver removal on its existing path to keep the refactor focused on the shared save form.
-
-## 12. Initialize Front Desk IDs from existing entries
-
-- **Asked:** How can I remove the hardcoded starting values for session and driver IDs? Review my implementation before submitting it.
-- **Kept:** I initialized both counters from the highest ID already in the session data and used 1 when there are no existing IDs.
-- **Changed or rejected:** I calculate the starting values once and increment the counters after each successful creation. Recalculating from the remaining entries after a deletion could reuse an ID during the same server run.
