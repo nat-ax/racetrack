@@ -186,6 +186,23 @@
   display: flex;
 }
 
+.fd-driver-edit {
+  grid-column: 1 / -2;
+  grid-row: 1;
+  align-items: center;
+  min-width: 0;
+}
+
+.fd-driver-edit + .fd-car-number {
+  align-self: start;
+  padding-block-start: 0.6rem;
+}
+
+.fd-driver-edit-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
 .fd-session-panel:has(#add-driver-form[hidden])
   :is(#driver-list-heading, #driver-list, .fd-empty),
 #driver-list:not(:empty) + .fd-empty {
@@ -198,14 +215,18 @@
   border-top: 1px solid var(--border-color);
 }
 
-.fd-driver-fields {
+.fd-driver-fields,
+.fd-driver-edit {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.fd-driver-fields {
   margin-top: 0.4rem;
 }
 
-.fd-driver-fields input {
+:is(.fd-driver-fields, .fd-driver-edit) input {
   flex: 1 1 9rem;
   min-width: 0;
   min-height: 2.5rem;
@@ -215,7 +236,8 @@
   color: var(--text-color);
 }
 
-.front-desk :is(#add-session, .fd-driver-fields button) {
+.front-desk
+  :is(#add-session, .fd-driver-fields button, .fd-driver-edit-actions button) {
   min-height: 2.5rem;
   padding: 0.55rem 0.85rem;
   border: 1px solid var(--border-color);
@@ -225,13 +247,31 @@
   font-weight: 700;
 }
 
-.front-desk :is(#add-session, .fd-driver-fields button):hover {
+.front-desk
+  :is(
+    #add-session,
+    .fd-driver-fields button,
+    .fd-driver-edit-actions button
+  ):hover {
   border-color: var(--accent-color);
 }
 
-#driver-error {
+#driver-list .fd-driver-edit-actions button[type="submit"] {
+  background-color: var(--primary-color);
+}
+
+#driver-error,
+.fd-driver-edit-error {
   color: var(--accent-color);
   overflow-wrap: anywhere;
+}
+
+.fd-driver-edit-error {
+  flex-basis: 100%;
+}
+
+.fd-driver-edit-error:empty {
+  position: absolute;
 }
 
 #driver-error:not(:empty) {
