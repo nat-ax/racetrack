@@ -70,4 +70,4 @@
 
 - **Asked:** Add a three-second timeout to `laps:crossing` and handle missing acknowledgements, server errors, and successful crossings separately.
 - **Kept:** Kept the server's validation messages and the existing display for a recorded lap and fastest time.
-- **Changed or rejected:** Applied the timeout to `laps:crossing` so it works independently of the shared socket configuration. Showed a pending message until the server replies and ignored old replies so they cannot overwrite the latest crossing status or appear in another session.
+- **Changed or rejected:** Used the shared three-second timeout from PR #43 so `laps:crossing` uses the same timeout as other staff commands. Showed a pending message until the server replies and ignored old replies so they cannot overwrite the latest crossing status or appear in another session.

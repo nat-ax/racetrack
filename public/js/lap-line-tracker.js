@@ -35,35 +35,30 @@ function renderRace({ activeSession, prevSession }) {
     button.addEventListener("click", () => {
       const crossing = ++latestCrossing;
       crossingStatus.textContent = `Recording crossing for Car ${driver.carNumber}…`;
-      staffSocket
-        .timeout(3000)
-        .emit(
-          "laps:crossing",
-          { sessionId: activeSession.id, carNumber: driver.carNumber },
-          (err, result) => {
-            if (
-              displayedSessionId !== sessionId ||
-              crossing !== latestCrossing
-            ) {
-              return;
-            }
+      staffSocket.emit(
+        "laps:crossing",
+        { sessionId: activeSession.id, carNumber: driver.carNumber },
+        (err, result) => {
+          if (displayedSessionId !== sessionId || crossing !== latestCrossing) {
+            return;
+          }
 
-            if (err) {
-              crossingStatus.textContent = `Crossing not confirmed for Car ${driver.carNumber}.`;
-              return;
-            }
+          if (err) {
+            crossingStatus.textContent = `Crossing not confirmed for Car ${driver.carNumber}.`;
+            return;
+          }
 
-            if (result.error) {
-              crossingStatus.textContent = result.error;
-              return;
-            }
+          if (result.error) {
+            crossingStatus.textContent = result.error;
+            return;
+          }
 
-            const fastest =
-              result.fastestLapMs === null ? "—" : `${result.fastestLapMs} ms`;
+          const fastest =
+            result.fastestLapMs === null ? "—" : `${result.fastestLapMs} ms`;
 
-            crossingStatus.textContent = `Car ${result.carNumber} · Lap ${result.currentLap} · Fastest: ${fastest}`;
-          },
-        );
+          crossingStatus.textContent = `Car ${result.carNumber} · Lap ${result.currentLap} · Fastest: ${fastest}`;
+        },
+      );
     });
 
     carButtons.append(button);
