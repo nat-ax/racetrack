@@ -31,10 +31,10 @@ export function renderTimer(timerElement, state) {
       timerElement.textContent = "00:00";
       return;
     case "racing":
-      const endsAtLocal = Date.now() + (state.endsAt - state.serverTime);
+      const endsAtLocal = performance.now() + (state.endsAt - state.serverTime);
 
       const updateTimer = () => {
-        const timeLeft = endsAtLocal - Date.now();
+        const timeLeft = endsAtLocal - performance.now();
         timerElement.textContent = formatTime(timeLeft);
         if (timeLeft <= 0) stopTimer();
       };
