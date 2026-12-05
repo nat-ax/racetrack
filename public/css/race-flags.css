@@ -1,0 +1,42 @@
+#race-flag {
+  position: fixed;
+  inset: 0;
+  background-color: var(--danger-color);
+}
+
+#race-flag[data-mode="safe"] {
+  background-color: var(--safe-color);
+}
+
+#race-flag[data-mode="hazard"] {
+  background-color: var(--hazard-color);
+}
+
+#race-flag[data-mode="danger"] {
+  background-color: var(--danger-color);
+}
+
+#race-flag[data-mode="finish"] {
+  background: conic-gradient(black 25%, white 0 50%, black 0 75%, white 0) 0 0 /
+    20vmin 20vmin;
+}
+
+#fullscreen-button {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--primary-color);
+  background-color: var(--primary-color);
+  color: var(--text-color);
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+:fullscreen #fullscreen-button {
+  display: none;
+}
