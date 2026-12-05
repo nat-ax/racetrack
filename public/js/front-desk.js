@@ -53,11 +53,18 @@ driverForm.addEventListener("submit", (event) => {
   }
 
   pendingDriverSave = request;
-  staffSocket.emit(eventName, request, (result) => {
+  staffSocket.emit(eventName, request, (err, result) => {
     if (pendingDriverSave !== request) {
       return;
     }
     pendingDriverSave = null;
+
+    if (err) {
+      showDriverError(
+        "Save not confirmed. Check the roster before trying again.",
+      );
+      return;
+    }
 
     if (result.ok) {
       resetDriverForm();
