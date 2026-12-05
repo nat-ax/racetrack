@@ -1,8 +1,13 @@
 import { syncScreens } from "../sockets.js";
 import { upcomingSessions } from "../state.js";
 
-let nextSessionNumber = 3;
-let nextDriverId = 4;
+const sessionIds = upcomingSessions.map((session) => session.id);
+const driverIds = upcomingSessions.flatMap((session) =>
+  session.drivers.map((driver) => driver.id),
+);
+
+let nextSessionNumber = Math.max(0, ...sessionIds) + 1;
+let nextDriverId = Math.max(0, ...driverIds) + 1;
 
 export function registerFrontDeskHandlers(namespace) {
   namespace.on("connection", (socket) => {
