@@ -89,3 +89,9 @@
 - **Asked:** Keep crossing warnings visible by car, rebuild the roster after reconnecting, and validate the acknowledgement callback before using it.
 - **Kept:** Separated warnings from the lap summary so a later tap cannot hide an earlier warning. Reset the roster on disconnect because session IDs can repeat after restart. Treated non-function acknowledgements as absent so valid crossings can still be recorded.
 - **Changed or rejected:** No further changes or rejected suggestions were recorded for this styling proposal.
+
+## 16. Animate the optional Leader Board track map
+
+- **Asked:** Add a run flag for a track map that shows the starting grid, animates each car crossing the lap line, and displays the final standings.
+- **Kept:** Drive the map from the public race state and reuse the table's ranking. The start animation and simulated positions are local to the display.
+- **Changed or rejected:** Keep showing crossings after the Finish flag because cars can still record laps. Freeze the final order when the official selects End Session.

@@ -7,6 +7,21 @@ const tableBody = document.getElementById("leader-board-body");
 const raceMode = document.getElementById("race-mode");
 const connectionStatus = document.getElementById("connection-status");
 const raceResults = document.getElementById("race-results");
+const mapContainer = document.getElementById("race-map");
+const mapReady = mapContainer
+  ? import("./race-map.js")
+      .then(({ createRaceMap }) => createRaceMap(mapContainer))
+      .catch(hideFailedMap)
+  : null;
+
+function hideFailedMap(error) {
+  mapContainer.hidden = true;
+  console.error("Track map unavailable.", error);
+}
+
+function updateRaceMap(update) {
+  mapReady?.then((map) => map && update(map)).catch(hideFailedMap);
+}
 
 fullscreenButton.addEventListener("click", async () => {
   if (!document.fullscreenElement) {
@@ -22,10 +37,12 @@ socket.on("server:ready", (message) => {
   console.log(message);
 });
 socket.on("race:state", (state) => {
-  renderLeaderboard(state.lapResults);
+  const sortedDrivers = sortDrivers(state.lapResults);
+  renderLeaderboard(sortedDrivers);
   renderRaceMode(state.mode);
   renderTimer(raceTimer, state);
   connectionStatus.hidden = true;
+  updateRaceMap((map) => map.render(state, sortedDrivers));
 });
 function handleConnectionLoss() {
   connectionStatus.hidden = false;
@@ -35,6 +52,7 @@ function handleConnectionLoss() {
   raceTimer.textContent = "—";
   raceMode.textContent = "Waiting for race state…";
   delete raceMode.dataset.mode;
+  updateRaceMap((map) => map.disconnect());
 }
 function formatLapTime(milliseconds) {
   if (milliseconds === null) {
@@ -61,9 +79,8 @@ function sortDrivers(drivers) {
   });
 }
 
-function renderLeaderboard(drivers) {
-  raceResults.hidden = drivers.length === 0;
-  const sortedDrivers = sortDrivers(drivers);
+function renderLeaderboard(sortedDrivers) {
+  raceResults.hidden = sortedDrivers.length === 0;
 
   tableBody.replaceChildren();
 

@@ -33,6 +33,12 @@ You can report a bug by opening an issue using **Bug Report** template.
 | `npm run format`       | Apply Prettier formatting                          |
 | `npm run format:check` | Check formatting across the repository             |
 
+To show the optional animated track map on `/leader-board`, run
+`npm start -- --race-map` or `npm run dev -- --race-map`. The map shows
+simulated car positions between recorded crossings. Crossings continue to
+appear under the Finish flag. End Session locks the cars in leaderboard order
+until the next race starts.
+
 ## Pull Request
 
 Keep pull requests small and focused on one feature or fix.
