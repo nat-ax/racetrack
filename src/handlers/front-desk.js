@@ -1,3 +1,4 @@
+import { getAvailableCarNumbers } from "../../public/js/car-numbers.js";
 import { syncScreens } from "../sockets.js";
 import { upcomingSessions } from "../state.js";
 
@@ -77,7 +78,18 @@ export function registerFrontDeskHandlers(namespace) {
         return { ok: false, error: "This driver exists already" };
       }
 
+      const carNumber = request.carNumber;
+      if (
+        carNumber !== undefined &&
+        !getAvailableCarNumbers(session.drivers, driver.id).includes(carNumber)
+      ) {
+        return { ok: false, error: "That car is not available in this race." };
+      }
+
       driver.name = name;
+      if (carNumber !== undefined) {
+        driver.carNumber = carNumber;
+      }
       return { ok: true };
     });
     onDriverSave("drivers:add", (request) => {
@@ -108,13 +120,13 @@ export function registerFrontDeskHandlers(namespace) {
         return { ok: false, error: "This session already has 8 drivers." };
       }
 
-      const carNumbers = [1, 2, 3, 4, 5, 6, 7, 8];
-      const usedCarNumbers = new Set(
-        session.drivers.map((driver) => driver.carNumber),
-      );
-      const carNumber = carNumbers.find(
-        (number) => !usedCarNumbers.has(number),
-      );
+      const availableCars = getAvailableCarNumbers(session.drivers);
+      const carNumber =
+        request.carNumber === undefined ? availableCars[0] : request.carNumber;
+      if (!availableCars.includes(carNumber)) {
+        return { ok: false, error: "That car is not available in this race." };
+      }
+
       session.drivers.push({ id: nextDriverId, name, carNumber });
       nextDriverId += 1;
       return { ok: true };
