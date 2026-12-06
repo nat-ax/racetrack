@@ -1,1 +1,3 @@
-export const socket = io({ transports: ["websocket"] });
+export const socket = io({
+  transports: ["websocket"],
+});
