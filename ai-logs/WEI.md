@@ -59,3 +59,9 @@
 - **Asked:** Trace the dark band on Front Desk, then use my reference and race car image to build a compact banner with a shared brand title and page-specific subtitles.
 - **Kept:** I kept the banner in the base layout, reused the headings from each page, and moved the homepage's animated gradient to the shared brand title. The animation respects reduced-motion preferences.
 - **Changed or rejected:** The first version only showed the banner on Front Desk. I asked to share it across all pages for a consistent header, reduce its height to leave more room for content, and style Home like the other subtitles.
+
+## 11. Simplify Front Desk driver saves
+
+- **Asked:** Can Socket.IO acknowledgements replace Front Desk's separate save replies and request IDs? Show me how to simplify the form and explain.
+- **Kept:** I adopted one acknowledgement flow for adding and renaming drivers. I followed the suggestion to broadcast the updated roster after a successful save so other Front Desk tabs still receive it.
+- **Changed or rejected:** I replaced the earlier two-counter approach with a reference to the pending request. This blocks repeat submits of an unchanged draft, lets staff submit a new draft, and prevents an old reply from changing it. I left driver removal on its existing path to keep the refactor focused on the shared save form.

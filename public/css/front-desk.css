@@ -1,0 +1,304 @@
+.front-desk {
+  font-family: system-ui, sans-serif;
+}
+
+.fd-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  gap: clamp(1.5rem, 3vw, 3.5rem);
+  padding: clamp(1.5rem, 3vw, 3.5rem) var(--banner-gutter);
+  border-top: 1px solid var(--border-color);
+}
+
+.fd-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: clamp(1rem, 1.5vw, 1.75rem);
+  font-size: clamp(1.125rem, 2vw, 2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.fd-section-heading::after {
+  flex: 0 0 clamp(1.5rem, 2.7vw, 3rem);
+  height: 0.2rem;
+  background-color: var(--primary-color);
+  content: "";
+}
+
+.front-desk :is(ul, li) {
+  list-style: none;
+}
+
+.front-desk :is(button, input) {
+  font: inherit;
+}
+
+.front-desk button {
+  cursor: pointer;
+}
+
+.front-desk :is(button, input):focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: -2px;
+}
+
+#session-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+#session-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  border: 1px solid var(--border-color);
+  background: linear-gradient(110deg, var(--surface-raised-color), #101010);
+}
+
+#session-list li:has([aria-pressed="true"]) {
+  border-color: var(--primary-color);
+}
+
+.front-desk .fd-session-button {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  overflow: hidden;
+  min-height: clamp(3.75rem, 5.75vw, 6.5rem);
+  padding: 0.7rem clamp(0.85rem, 1.8vw, 2rem);
+  border: 0;
+  background: transparent;
+  color: var(--text-color);
+  font-size: clamp(1rem, 1.75vw, 1.75rem);
+  font-weight: 750;
+  text-align: left;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.fd-session-button[aria-pressed="true"]::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 -2rem;
+  background:
+    linear-gradient(to right, transparent 30%, #121214 94%),
+    repeating-conic-gradient(#19191b 0% 25%, #9f1226 0% 50%) 0 0 / 4.5rem 2.5rem;
+  transform: skewX(-27deg);
+  content: "";
+}
+
+.fd-session-button::after {
+  flex: 0 0 0.65rem;
+  height: 0.65rem;
+  border: solid currentColor;
+  border-width: 0 0.16rem 0.16rem 0;
+  transform: rotate(-45deg);
+  content: "";
+}
+
+.front-desk :is(.fd-session-remove, .fd-driver-actions button) {
+  min-height: 2.5rem;
+  padding: 0.5rem 0.7rem;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted-color);
+  font-size: 0.8125rem;
+}
+
+.front-desk .fd-session-remove {
+  border-left: 1px solid var(--border-color);
+}
+
+.front-desk button:hover {
+  color: #fff;
+  background-color: rgb(255 255 255 / 8%);
+}
+
+#add-session {
+  margin-top: 1rem;
+}
+
+.fd-session-panel {
+  min-width: 0;
+  padding: clamp(1rem, 2.25vw, 2.5rem);
+  border: 1px solid var(--border-color);
+  background: linear-gradient(125deg, #171717, #101010);
+}
+
+.fd-session-panel h3 {
+  margin-bottom: 0.9rem;
+  color: var(--accent-color);
+  font:
+    italic 800 clamp(1.75rem, 3vw, 3.25rem) / 1.1 "Barlow Semi Condensed",
+    system-ui,
+    sans-serif;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.fd-session-panel:has(#add-driver-form[hidden]) h3 {
+  margin-bottom: 0;
+}
+
+.fd-session-panel h4,
+.fd-empty,
+#add-driver-form label {
+  color: var(--text-muted-color);
+}
+
+.fd-session-panel h4 {
+  margin-bottom: 0.6rem;
+  font-size: clamp(0.9rem, 1.3vw, 1.5rem);
+  text-transform: uppercase;
+}
+
+#driver-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+  padding-block: clamp(0.65rem, 1.2vw, 1.3rem);
+  border-top: 1px solid var(--border-color);
+}
+
+.fd-driver-name {
+  font-size: clamp(1rem, 1.45vw, 1.5rem);
+  overflow-wrap: anywhere;
+}
+
+.fd-car-number {
+  grid-column: 3;
+  grid-row: 1;
+  color: var(--accent-color);
+  font-weight: 750;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.fd-driver-actions {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+}
+
+.fd-driver-edit {
+  grid-column: 1 / -2;
+  grid-row: 1;
+  align-items: center;
+  min-width: 0;
+}
+
+.fd-driver-edit + .fd-car-number {
+  align-self: start;
+  padding-block-start: 0.6rem;
+}
+
+.fd-driver-edit-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.fd-session-panel:has(#add-driver-form[hidden])
+  :is(#driver-list-heading, #driver-list, .fd-empty),
+#driver-list:not(:empty) + .fd-empty {
+  display: none;
+}
+
+#add-driver-form {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.fd-driver-fields,
+.fd-driver-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.fd-driver-fields {
+  margin-top: 0.4rem;
+}
+
+:is(.fd-driver-fields, .fd-driver-edit) input {
+  flex: 1 1 9rem;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border-color);
+  background: var(--bg-color);
+  color: var(--text-color);
+}
+
+.front-desk
+  :is(#add-session, .fd-driver-fields button, .fd-driver-edit-actions button) {
+  min-height: 2.5rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--border-color);
+  background-color: var(--surface-raised-color);
+  color: var(--text-color);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.front-desk
+  :is(
+    #add-session,
+    .fd-driver-fields button,
+    .fd-driver-edit-actions button
+  ):hover {
+  border-color: var(--accent-color);
+}
+
+#driver-list .fd-driver-edit-actions button[type="submit"] {
+  background-color: var(--primary-color);
+}
+
+#driver-error,
+.fd-driver-edit-error {
+  color: var(--accent-color);
+  overflow-wrap: anywhere;
+}
+
+.fd-driver-edit-error {
+  flex-basis: 100%;
+}
+
+.fd-driver-edit-error:empty {
+  position: absolute;
+}
+
+#driver-error:not(:empty) {
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 48rem) {
+  #app:has(.front-desk) {
+    --banner-height: max(6.75rem, 21vw);
+  }
+
+  .fd-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 28rem) {
+  #driver-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .fd-car-number {
+    grid-column: 2;
+  }
+
+  .fd-driver-actions {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

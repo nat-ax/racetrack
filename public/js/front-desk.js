@@ -6,105 +6,88 @@ const driversHeading = document.getElementById("drivers-heading");
 const driverList = document.getElementById("driver-list");
 const driverForm = document.getElementById("add-driver-form");
 const driverNameInput = document.getElementById("driver-name");
-const driverSubmitButton = driverForm.querySelector('button[type="submit"]');
-const cancelDriverEditButton = document.getElementById("cancel-driver-edit");
 const driverError = document.getElementById("driver-error");
 
-let selectedSessionId = null;
-let editingDriverId = null;
-// Only a reply for the current form revision can update the form.
-let driverFormRevision = 0;
-let pendingDriverRequestId = null;
+let selectedSession = null;
+let driverEditor = null;
 
 addButton.addEventListener("click", () => {
   staffSocket.emit("sessions:create");
 });
 
-driverNameInput.addEventListener("input", () => {
-  driverFormRevision += 1;
-});
-
-cancelDriverEditButton.addEventListener("click", () => {
-  resetDriverForm();
-  driverNameInput.focus();
-});
-
-driverForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  if (pendingDriverRequestId === driverFormRevision) {
-    return;
-  }
-  driverError.textContent = "";
-
-  const name = driverNameInput.value.trim();
-  if (selectedSessionId === null) {
-    return;
-  }
-
-  if (name === "") {
-    driverError.textContent = "Enter a driver name.";
-    driverNameInput.focus();
-    return;
-  }
-
-  driverFormRevision += 1;
-  const request = {
-    sessionId: selectedSessionId,
-    name,
-    requestId: driverFormRevision,
-  };
-  pendingDriverRequestId = request.requestId;
-
-  if (editingDriverId !== null) {
-    staffSocket.emit("drivers:rename", {
-      ...request,
-      driverId: editingDriverId,
-    });
-    return;
-  }
-
-  staffSocket.emit("drivers:add", request);
-});
+const clearPendingAdd = bindDriverForm(
+  driverForm,
+  "drivers:add",
+  () => (selectedSession ? { sessionId: selectedSession.id } : null),
+  resetAddDriverForm,
+);
 
 staffSocket.on("sessions:upcoming", renderSessions);
-staffSocket.on("drivers:error", showDriverError);
-staffSocket.on("drivers:renamed", handleDriverSaved);
-staffSocket.on("drivers:added", handleDriverSaved);
-staffSocket.on("drivers:save-error", ({ requestId, message }) => {
-  if (finishDriverRequest(requestId)) {
-    showDriverError(message);
-  }
-});
-staffSocket.on("disconnect", () => {
-  pendingDriverRequestId = null;
-});
-
-function handleDriverSaved(requestId) {
-  if (finishDriverRequest(requestId)) {
-    resetDriverForm();
-  }
-}
-
-function finishDriverRequest(requestId) {
-  if (requestId !== pendingDriverRequestId) {
-    return false;
-  }
-  pendingDriverRequestId = null;
-  return requestId === driverFormRevision;
-}
-
-function showDriverError(message) {
+staffSocket.on("drivers:error", (message) => {
   driverError.textContent = message;
   driverNameInput.focus();
+});
+staffSocket.on("disconnect", () => {
+  clearPendingAdd();
+  driverEditor?.clearPendingSave();
+});
+
+function bindDriverForm(form, eventName, getTarget, onSaved) {
+  const input = form.querySelector("input");
+  const error = form.querySelector('[role="status"]');
+  let pendingSave = null;
+
+  function clearPendingSave() {
+    pendingSave = null;
+  }
+
+  input.addEventListener("input", clearPendingSave);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const target = getTarget();
+    if (pendingSave !== null || target === null) {
+      return;
+    }
+
+    error.textContent = "";
+    const name = input.value.trim();
+    if (name === "") {
+      error.textContent = "Enter a driver name.";
+      input.focus();
+      return;
+    }
+
+    const request = { ...target, name };
+    pendingSave = request;
+    staffSocket.emit(eventName, request, (err, result) => {
+      if (pendingSave !== request || !form.isConnected) {
+        return;
+      }
+      clearPendingSave();
+
+      if (err) {
+        error.textContent =
+          "Save not confirmed. Check the roster before trying again.";
+      } else if (result.ok) {
+        onSaved();
+        return;
+      } else {
+        error.textContent = result.error;
+      }
+
+      if (form.contains(document.activeElement)) {
+        input.focus();
+      }
+    });
+  });
+
+  return clearPendingSave;
 }
 
-function resetDriverForm() {
-  driverFormRevision += 1;
-  editingDriverId = null;
-  driverNameInput.value = "";
+function resetAddDriverForm() {
+  clearPendingAdd();
+  driverForm.reset();
   driverError.textContent = "";
-  driverSubmitButton.textContent = "Add Driver";
-  cancelDriverEditButton.hidden = true;
 }
 
 function renderSessions(sessions) {
@@ -112,14 +95,18 @@ function renderSessions(sessions) {
   for (const session of sessions) {
     const item = document.createElement("li");
     const button = document.createElement("button");
+    button.className = "fd-session-button";
     button.type = "button";
+    button.value = String(session.id);
     button.textContent = session.name;
+    button.setAttribute("aria-controls", "current-session");
 
     button.addEventListener("click", () => {
       renderDrivers(session);
     });
 
     const removeButton = document.createElement("button");
+    removeButton.className = "fd-session-remove";
     removeButton.type = "button";
     removeButton.textContent = "Remove";
 
@@ -133,59 +120,139 @@ function renderSessions(sessions) {
   }
 
   if (sessions.length === 0) {
-    selectedSessionId = null;
-    resetDriverForm();
+    selectedSession = null;
+    driverEditor = null;
+    resetAddDriverForm();
     driverList.replaceChildren();
     driversHeading.textContent = "No upcoming sessions";
     driverForm.hidden = true;
     return;
   }
 
-  const selectedSession = sessions.find(
-    (session) => session.id === selectedSessionId,
+  const session = sessions.find(
+    (session) => session.id === selectedSession?.id,
   );
-
-  renderDrivers(selectedSession ?? sessions[0]);
+  renderDrivers(session ?? sessions[0]);
 }
 
 function renderDrivers(session) {
-  const editingDriverWasRemoved =
-    editingDriverId !== null &&
-    !session.drivers.some((driver) => driver.id === editingDriverId);
-
-  if (selectedSessionId !== session.id || editingDriverWasRemoved) {
-    resetDriverForm();
+  if (selectedSession?.id !== session.id) {
+    driverEditor = null;
+    resetAddDriverForm();
   }
-  selectedSessionId = session.id;
-  driversHeading.textContent = `Drivers — ${session.name}`;
-  driverList.replaceChildren();
-  for (const driver of session.drivers) {
-    const item = document.createElement("li");
-    item.textContent = `${driver.name} · Car ${driver.carNumber}`;
+  selectedSession = session;
 
-    const editButton = document.createElement("button");
-    editButton.type = "button";
-    editButton.textContent = "Edit";
-    editButton.addEventListener("click", () => {
-      driverFormRevision += 1;
-      editingDriverId = driver.id;
-      driverNameInput.value = driver.name;
-      driverSubmitButton.textContent = "Save Name";
-      cancelDriverEditButton.hidden = false;
-    });
+  for (const button of sessionList.querySelectorAll(".fd-session-button")) {
+    button.setAttribute("aria-pressed", button.value === String(session.id));
+  }
+  driversHeading.textContent = session.name;
 
-    const removeDriverButton = document.createElement("button");
-    removeDriverButton.type = "button";
-    removeDriverButton.textContent = "Remove";
-    removeDriverButton.addEventListener("click", () => {
-      staffSocket.emit("drivers:remove", {
-        sessionId: session.id,
-        driverId: driver.id,
-      });
-    });
+  const editIndex = session.drivers.findIndex(
+    (driver) => driver.id === driverEditor?.driverId,
+  );
+  if (editIndex === -1) {
+    driverEditor = null;
+  }
+  const editRow = driverEditor?.row;
+  const rows = session.drivers.map((driver, index) =>
+    index === editIndex ? editRow : createDriverRow(session.id, driver),
+  );
 
-    item.append(editButton, removeDriverButton);
-    driverList.append(item);
+  if (editRow?.parentElement === driverList) {
+    // Keep the active editor mounted so roster updates preserve focus and text.
+    for (const row of [...driverList.children]) {
+      if (row !== editRow) row.remove();
+    }
+    editRow.before(...rows.slice(0, editIndex));
+    editRow.after(...rows.slice(editIndex + 1));
+  } else {
+    driverList.replaceChildren(...rows);
   }
   driverForm.hidden = false;
+}
+
+function createCarNumber(carNumber) {
+  const car = document.createElement("span");
+  car.className = "fd-car-number";
+  car.textContent = `Car ${carNumber}`;
+  return car;
+}
+
+function createDriverRow(sessionId, driver) {
+  const row = document.createElement("li");
+  row.dataset.driverId = driver.id;
+  const name = document.createElement("span");
+  name.className = "fd-driver-name";
+  name.textContent = driver.name;
+  const actions = document.createElement("div");
+  actions.className = "fd-driver-actions";
+
+  const editButton = document.createElement("button");
+  editButton.type = "button";
+  editButton.textContent = "Edit";
+  editButton.addEventListener("click", () =>
+    openDriverEditor(sessionId, driver),
+  );
+
+  const removeButton = document.createElement("button");
+  removeButton.type = "button";
+  removeButton.textContent = "Remove";
+  removeButton.addEventListener("click", () => {
+    staffSocket.emit("drivers:remove", { sessionId, driverId: driver.id });
+  });
+
+  actions.append(editButton, removeButton);
+  row.append(name, actions, createCarNumber(driver.carNumber));
+  return row;
+}
+
+function openDriverEditor(sessionId, driver) {
+  const row = document.createElement("li");
+  const form = document.createElement("form");
+  form.className = "fd-driver-edit";
+  const input = document.createElement("input");
+  input.type = "text";
+  input.required = true;
+  input.value = driver.name;
+  input.setAttribute("aria-label", `Driver name for ${driver.name}`);
+
+  const actions = document.createElement("div");
+  actions.className = "fd-driver-edit-actions";
+  const saveButton = document.createElement("button");
+  saveButton.type = "submit";
+  saveButton.textContent = "Save";
+  const cancelButton = document.createElement("button");
+  cancelButton.type = "button";
+  cancelButton.textContent = "Cancel";
+  cancelButton.addEventListener("click", closeDriverEditor);
+
+  const error = document.createElement("p");
+  error.className = "fd-driver-edit-error";
+  error.setAttribute("role", "status");
+  actions.append(saveButton, cancelButton);
+  form.append(input, actions, error);
+  row.append(form, createCarNumber(driver.carNumber));
+
+  const clearPendingSave = bindDriverForm(
+    form,
+    "drivers:rename",
+    () => ({ sessionId, driverId: driver.id }),
+    closeDriverEditor,
+  );
+  driverEditor = { driverId: driver.id, row, clearPendingSave };
+  renderDrivers(selectedSession);
+  input.focus();
+  input.select();
+}
+
+function closeDriverEditor() {
+  const { driverId, row } = driverEditor;
+  const restoreFocus = row.contains(document.activeElement);
+  driverEditor = null;
+  renderDrivers(selectedSession);
+  if (restoreFocus) {
+    driverList
+      .querySelector(`[data-driver-id="${driverId}"] .fd-driver-actions button`)
+      ?.focus();
+  }
 }
