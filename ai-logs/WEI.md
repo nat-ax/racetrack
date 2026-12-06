@@ -65,3 +65,27 @@
 - **Asked:** Can Socket.IO acknowledgements replace Front Desk's separate save replies and request IDs? Show me how to simplify the form and explain.
 - **Kept:** I adopted one acknowledgement flow for adding and renaming drivers. I followed the suggestion to broadcast the updated roster after a successful save so other Front Desk tabs still receive it.
 - **Changed or rejected:** I replaced the earlier two-counter approach with a reference to the pending request. This blocks repeat submits of an unchanged draft, lets staff submit a new draft, and prevents an old reply from changing it. I left driver removal on its existing path to keep the refactor focused on the shared save form.
+
+## 12. Connect Lap-line Tracker to the active race
+
+- **Asked:** Check my code and tested it with edge cases.
+- **Kept:** I used the acknowledgement to show the server's error for an invalid car or a stale or ended session.
+- **Changed or rejected:** After comparing `race.phase === "idle"` with the suggested `activeSession === null` check, I kept the existing phase check because it fits the current lifecycle and lets cars keep recording crossings during `Finish`.
+
+## 13. Handle crossing acknowledgement timeouts
+
+- **Asked:** Add a three-second timeout to `laps:crossing` and handle missing acknowledgements, server errors, and successful crossings separately.
+- **Kept:** Kept the server's validation messages and the existing display for a recorded lap and fastest time.
+- **Changed or rejected:** Used the shared three-second timeout from PR #43 so `laps:crossing` uses the same timeout as other staff commands. Showed a pending message until the server replies and ignored old replies so they cannot overwrite the latest crossing status or appear in another session.
+
+## 14. Style the Lap-line Tracker
+
+- **Asked:** Style the Lap-line Tracker to match Front Desk.
+- **Kept:** I accepted the shared race banner, dark panel, and red checkered styling. I kept the large, number-only buttons, arranged in four columns in tablet landscape and two in portrait. I verified both layouts and the crossing and end-of-session feedback in a preview that included PR #43.
+- **Changed or rejected:** No further changes or rejected suggestions were recorded for this styling proposal.
+
+## 15. Address Lap-line Tracker review findings
+
+- **Asked:** Keep crossing warnings visible by car, rebuild the roster after reconnecting, and validate the acknowledgement callback before using it.
+- **Kept:** Separated warnings from the lap summary so a later tap cannot hide an earlier warning. Reset the roster on disconnect because session IDs can repeat after restart. Treated non-function acknowledgements as absent so valid crossings can still be recorded.
+- **Changed or rejected:** No further changes or rejected suggestions were recorded for this styling proposal.

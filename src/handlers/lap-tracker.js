@@ -1,18 +1,30 @@
 import { syncScreens } from "../sockets.js";
-import { race, lapStateByCar } from "../state.js";
+import { getState, race, lapStateByCar } from "../state.js";
 
 export function registerLapTrackerHandlers(namespace) {
   namespace.on("connection", (socket) => {
-    socket.on("laps:crossing", (carNumber, acknowledge) => {
+    socket.emit("race:state", getState());
+    socket.on("laps:crossing", (request, acknowledge) => {
+      const reply = typeof acknowledge === "function" ? acknowledge : undefined;
+
       if (race.phase === "idle") {
-        if (typeof acknowledge === "function") {
-          acknowledge({ error: "No active session." });
-        }
+        reply?.({
+          error: race.prevSession
+            ? "The race session has ended."
+            : "No active race session.",
+        });
         return;
       }
 
+      if (request?.sessionId !== race.activeSession.id) {
+        reply?.({ error: "That race session is no longer active." });
+        return;
+      }
+
+      const carNumber = request.carNumber;
       const car = lapStateByCar.get(carNumber);
       if (car === undefined) {
+        reply?.({ error: "That car is not in the current race." });
         return;
       }
 
@@ -37,7 +49,7 @@ export function registerLapTrackerHandlers(namespace) {
         fastestLapMs: car.fastestLapMs,
       });
       syncScreens();
-      acknowledge?.({
+      reply?.({
         carNumber,
         currentLap: car.currentLap,
         fastestLapMs: car.fastestLapMs,
