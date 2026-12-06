@@ -1,6 +1,6 @@
 import express from "express";
 
-import { enabledStaffInterfaces } from "./interfaces.js";
+import { enabledStaffInterfaces, publicInterfaces } from "./interfaces.js";
 
 const pageRouter = express.Router();
 
@@ -24,13 +24,16 @@ for (const { endpoint, title, view, css, script } of enabledStaffInterfaces) {
   });
 }
 
-pageRouter.get("/leader-board", (_req, res) => {
-  res.render("leader-board", {
-    title: "Leader Board",
-    css: "/css/leader-board.css",
-    script: "/js/leader-board.js",
+for (const { endpoint, title, view, css, script } of publicInterfaces) {
+  pageRouter.get(endpoint, (_req, res) => {
+    res.render(view, {
+      title,
+      endpoint,
+      css,
+      script,
+    });
   });
-});
+}
 
 //TODO: I will make this also interface under the public interface after the merge
 pageRouter.get("/race-flags", (_req, res) => {
