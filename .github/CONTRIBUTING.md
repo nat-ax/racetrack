@@ -33,11 +33,12 @@ You can report a bug by opening an issue using **Bug Report** template.
 | `npm run format`       | Apply Prettier formatting                          |
 | `npm run format:check` | Check formatting across the repository             |
 
-To show the optional animated track map on `/leader-board`, run
-`npm start -- --race-map` or `npm run dev -- --race-map`. The map shows
-simulated car positions between recorded crossings. Crossings continue to
-appear under the Finish flag. End Session locks the cars in leaderboard order
-until the next race starts.
+Run `npm start` or `npm run dev` and open `/track-map` for the animated
+circuit or `/leader-board` for the standings. The circuit is visible before
+the first race, even with an empty roster. Cars appear when Race Control
+starts the session. The map shows simulated positions between recorded
+crossings, including under the Finish flag. End Session locks the cars in
+leaderboard order until the next race starts.
 
 ## Pull Request
 

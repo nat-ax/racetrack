@@ -31,8 +31,6 @@ for (const { endpoint, title, view, css, script } of publicInterfaces) {
       endpoint,
       css,
       script,
-      raceMapEnabled:
-        endpoint === "/leader-board" && process.argv.includes("--race-map"),
     });
   });
 }

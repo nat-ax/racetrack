@@ -43,3 +43,16 @@ export function renderTimer(timerElement, state) {
       updateTimer();
   }
 }
+
+export function sortByFastestLap(drivers) {
+  return [...drivers].sort((a, b) => {
+    const timeA = a.fastestLapMs ?? Infinity;
+    const timeB = b.fastestLapMs ?? Infinity;
+
+    if (timeA === timeB) {
+      return a.carNumber - b.carNumber;
+    }
+
+    return timeA - timeB;
+  });
+}
