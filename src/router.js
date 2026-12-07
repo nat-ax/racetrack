@@ -9,6 +9,10 @@ pageRouter.get("/", (_req, res) => {
     title: "Homepage",
     css: "/css/index.css",
     script: "/js/index.js",
+    pageGroups: [
+      { title: "Public Displays", pages: publicInterfaces },
+      { title: "Staff Pages", pages: enabledStaffInterfaces },
+    ],
   });
 });
 
