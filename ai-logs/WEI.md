@@ -90,8 +90,14 @@
 - **Kept:** Separated warnings from the lap summary so a later tap cannot hide an earlier warning. Reset the roster on disconnect because session IDs can repeat after restart. Treated non-function acknowledgements as absent so valid crossings can still be recorded.
 - **Changed or rejected:** No further changes or rejected suggestions were recorded for this styling proposal.
 
-## 16. Animate the optional Leader Board track map
+## 16. Allow manual car selection in Front Desk
+
+- **Asked:** Add a car dropdown for adding and editing drivers, keep automatic assignment as the default for new drivers, and review where the shared car-number rules should live. Check all three save flows.
+- **Kept:** I kept `public/js/car-numbers.js` so the browser can show available cars from the latest roster and the server can validate or assign a car using the same rules. Leaving the edit dropdown at its default keeps the current car.
+- **Changed or rejected:** I reverted the version that moved car numbers into `state.js` and added `availableCarNumbers` to `sessions:upcoming`. I also rejected sending the fixed range from the handler on unlock because the shared module already provides it without changing the Socket.IO messages.
+
+## 17. Animate the track map
 
 - **Asked:** Add a run flag for a track map that shows the starting grid, animates each car crossing the lap line, and displays the final standings.
 - **Kept:** Drive the map from the public race state and reuse the table's ranking. The start animation and simulated positions are local to the display.
-- **Changed or rejected:** Keep showing crossings after the Finish flag because cars can still record laps. Freeze the final order when the official selects End Session.
+- **Changed or rejected:** Moved the map to its own public `/track-map` page so the standings have the full screen. Crossings continue after the Finish flag until the official selects End Session.
