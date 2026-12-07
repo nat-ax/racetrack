@@ -32,6 +32,20 @@ export const publicInterfaces = [
     css: "/css/leader-board.css",
     script: "/js/leader-board.js",
   },
+  {
+    endpoint: "/race-flags",
+    title: "Race Flag",
+    view: "race-flags",
+    css: "/css/race-flags.css",
+    script: "/js/race-flags.js",
+  },
+  {
+    endpoint: "/next-race",
+    title: "Next Race",
+    view: "next-race",
+    css: "/css/next-race.css",
+    script: "/js/next-race.js",
+  },
 ];
 export const enabledStaffInterfaces = staffInterfaces.filter(
   ({ endpoint }) => endpoint,
