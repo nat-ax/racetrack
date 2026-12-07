@@ -33,6 +33,13 @@ export const publicInterfaces = [
     script: "/js/leader-board.js",
   },
   {
+    endpoint: "/race-countdown",
+    title: "Race Countdown",
+    view: "race-countdown",
+    css: "/css/race-countdown.css",
+    script: "/js/race-countdown.js",
+  },
+  {
     endpoint: "/race-flags",
     title: "Race Flag",
     view: "race-flags",

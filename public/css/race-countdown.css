@@ -1,0 +1,103 @@
+.race-countdown {
+  min-height: 50dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  box-sizing: border-box;
+}
+
+.race-countdown h1 {
+  font-size: clamp(1.5rem, 4vw, 4rem);
+  text-transform: uppercase;
+  margin: 0;
+}
+
+#race-timer {
+  font-size: clamp(4rem, 24vmin, 25rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  margin: 0.5rem 0;
+}
+
+.timer-label {
+  font-size: clamp(1rem, 3vw, 3rem);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+#connection-status {
+  color: var(--danger-color);
+  font-size: clamp(1rem, 2vw, 2rem);
+}
+
+#fullscreen-button {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 10;
+}
+#fullscreen-button {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--primary-color);
+  background-color: var(--primary-color);
+  color: var(--text-color);
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+:fullscreen #fullscreen-button {
+  display: none;
+}
+#race-name {
+  font-size: clamp(1.5rem, 5vmin, 4rem);
+  font-weight: 600;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .race-countdown {
+    position: relative;
+    min-height: calc(100dvh - 150px);
+    padding: 1rem;
+  }
+
+  #fullscreen-button {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    font-size: 0.75rem;
+    padding: 0.4rem 0.75rem;
+  }
+}
+@media (max-height: 700px) {
+  .race-countdown {
+    min-height: calc(100dvh - 260px);
+    padding: 1rem;
+  }
+
+  #race-timer {
+    font-size: clamp(4rem, 24vh, 12rem);
+    margin: 0.5rem 0;
+  }
+
+  #race-name {
+    font-size: clamp(1.5rem, 5vh, 3rem);
+    margin: 0;
+  }
+
+  .timer-label {
+    font-size: 1rem;
+    margin: 0.5rem 0;
+  }
+}
