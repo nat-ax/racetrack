@@ -19,7 +19,15 @@ export function registerFrontDeskHandlers(namespace) {
           request = undefined;
         }
 
-        const result = saveDriver(request);
+        const name =
+          typeof request?.name === "string" ? request.name.trim() : "";
+        const result =
+          [...name].length > 50
+            ? {
+                ok: false,
+                error: "Driver name must be 50 characters or fewer.",
+              }
+            : saveDriver(request, name);
         if (result.ok) {
           syncScreens({ queueChanged: true });
         }
@@ -52,8 +60,7 @@ export function registerFrontDeskHandlers(namespace) {
 
       syncScreens({ queueChanged: true });
     });
-    onDriverSave("drivers:rename", (request) => {
-      const name = typeof request?.name === "string" ? request.name.trim() : "";
+    onDriverSave("drivers:rename", (request, name) => {
       if (name === "") {
         return { ok: false, error: "Enter a valid driver name." };
       }
@@ -92,8 +99,7 @@ export function registerFrontDeskHandlers(namespace) {
       }
       return { ok: true };
     });
-    onDriverSave("drivers:add", (request) => {
-      const name = typeof request?.name === "string" ? request.name.trim() : "";
+    onDriverSave("drivers:add", (request, name) => {
       if (name === "") {
         return { ok: false, error: "Enter a driver name." };
       }
