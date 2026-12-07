@@ -1,4 +1,5 @@
 import { staffSocket } from "./auth.js";
+import { getAvailableCarNumbers } from "./car-numbers.js";
 
 const addButton = document.getElementById("add-session");
 const sessionList = document.getElementById("session-list");
@@ -6,6 +7,7 @@ const driversHeading = document.getElementById("drivers-heading");
 const driverList = document.getElementById("driver-list");
 const driverForm = document.getElementById("add-driver-form");
 const driverNameInput = document.getElementById("driver-name");
+const addCarSelect = document.getElementById("add-driver-car");
 const driverError = document.getElementById("driver-error");
 
 let selectedSession = null;
@@ -34,6 +36,7 @@ staffSocket.on("disconnect", () => {
 
 function bindDriverForm(form, eventName, getTarget, onSaved) {
   const input = form.querySelector("input");
+  const carSelect = form.querySelector("select");
   const error = form.querySelector('[role="status"]');
   let pendingSave = null;
 
@@ -42,6 +45,7 @@ function bindDriverForm(form, eventName, getTarget, onSaved) {
   }
 
   input.addEventListener("input", clearPendingSave);
+  carSelect.addEventListener("change", clearPendingSave);
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const target = getTarget();
@@ -56,8 +60,16 @@ function bindDriverForm(form, eventName, getTarget, onSaved) {
       input.focus();
       return;
     }
+    if ([...name].length > 50) {
+      error.textContent = "Driver name must be 50 characters or fewer.";
+      input.focus();
+      return;
+    }
 
     const request = { ...target, name };
+    if (carSelect.value !== "") {
+      request.carNumber = Number(carSelect.value);
+    }
     pendingSave = request;
     staffSocket.emit(eventName, request, (err, result) => {
       if (pendingSave !== request || !form.isConnected) {
@@ -87,7 +99,32 @@ function bindDriverForm(form, eventName, getTarget, onSaved) {
 function resetAddDriverForm() {
   clearPendingAdd();
   driverForm.reset();
+  addCarSelect.querySelector("option:disabled")?.remove();
   driverError.textContent = "";
+}
+
+function renderCarOptions(select, availableCars, currentCarNumber) {
+  const selectedCar = select.value;
+  const defaultLabel =
+    currentCarNumber === undefined
+      ? "Auto-assign"
+      : `Keep Car ${currentCarNumber}`;
+  select.replaceChildren(
+    new Option(defaultLabel, "", true),
+    ...availableCars.map(
+      (number) => new Option(`Car ${number}`, String(number)),
+    ),
+  );
+
+  if (selectedCar === "" || Number(selectedCar) === currentCarNumber) {
+    return;
+  }
+  if (!availableCars.includes(Number(selectedCar))) {
+    const option = new Option(`Car ${selectedCar} (unavailable)`, selectedCar);
+    option.disabled = true;
+    select.append(option);
+  }
+  select.value = selectedCar;
 }
 
 function renderSessions(sessions) {
@@ -146,12 +183,18 @@ function renderDrivers(session) {
     button.setAttribute("aria-pressed", button.value === String(session.id));
   }
   driversHeading.textContent = session.name;
+  const availableCars = getAvailableCarNumbers(session.drivers);
+  renderCarOptions(addCarSelect, availableCars);
 
   const editIndex = session.drivers.findIndex(
     (driver) => driver.id === driverEditor?.driverId,
   );
   if (editIndex === -1) {
     driverEditor = null;
+  } else {
+    const { carNumber } = session.drivers[editIndex];
+    renderCarOptions(driverEditor.carSelect, availableCars, carNumber);
+    driverEditor.carBadge.textContent = `Car ${carNumber}`;
   }
   const editRow = driverEditor?.row;
   const rows = session.drivers.map((driver, index) =>
@@ -215,6 +258,8 @@ function openDriverEditor(sessionId, driver) {
   input.required = true;
   input.value = driver.name;
   input.setAttribute("aria-label", `Driver name for ${driver.name}`);
+  const carSelect = document.createElement("select");
+  carSelect.setAttribute("aria-label", `Car assignment for ${driver.name}`);
 
   const actions = document.createElement("div");
   actions.className = "fd-driver-edit-actions";
@@ -230,8 +275,9 @@ function openDriverEditor(sessionId, driver) {
   error.className = "fd-driver-edit-error";
   error.setAttribute("role", "status");
   actions.append(saveButton, cancelButton);
-  form.append(input, actions, error);
-  row.append(form, createCarNumber(driver.carNumber));
+  form.append(input, carSelect, actions, error);
+  const carBadge = createCarNumber(driver.carNumber);
+  row.append(form, carBadge);
 
   const clearPendingSave = bindDriverForm(
     form,
@@ -239,7 +285,13 @@ function openDriverEditor(sessionId, driver) {
     () => ({ sessionId, driverId: driver.id }),
     closeDriverEditor,
   );
-  driverEditor = { driverId: driver.id, row, clearPendingSave };
+  driverEditor = {
+    driverId: driver.id,
+    row,
+    carSelect,
+    carBadge,
+    clearPendingSave,
+  };
   renderDrivers(selectedSession);
   input.focus();
   input.select();
