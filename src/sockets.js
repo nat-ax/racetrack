@@ -4,7 +4,7 @@ import { enabledStaffInterfaces } from "./interfaces.js";
 import { registerFrontDeskHandlers } from "./handlers/front-desk.js";
 import { registerRaceControlHandlers } from "./handlers/race-control.js";
 import { registerLapTrackerHandlers } from "./handlers/lap-tracker.js";
-import { getPublicState, getState } from "./state.js";
+import { getPublicState, getState, saveState } from "./state.js";
 
 let io;
 
@@ -70,6 +70,7 @@ function registerStaffConnection(endpoint, keyName) {
  * @param {{ queueChanged?: boolean }} [options]
  */
 export function syncScreens({ queueChanged = false } = {}) {
+  saveState();
   const currentState = getState();
   if (queueChanged) {
     io.of("/front-desk").emit(

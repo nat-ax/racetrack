@@ -41,3 +41,9 @@
 - **Asked** — Help with timer implementation, error handling. Update/add JSDocs.
 - **Kept** — Time offset formula. JSDocs.
 - **Changed or rejected** — Rejected error handling.
+
+## 8. Persist race state
+
+- **Asked** — Add file reading and writing. Copy data to exportable consts. Add JSDocs.
+- **Kept** — File reading, writing. JSDOcs.
+- **Changed or rejected** — Refactored error handling.

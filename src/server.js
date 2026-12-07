@@ -5,6 +5,7 @@ import { styleText } from "node:util";
 
 import { validateAccessKeys } from "./access-keys.js";
 import { wireSockets } from "./sockets.js";
+import { loadState } from "./state.js";
 import pageRouter from "./router.js";
 
 const accessKeysError = validateAccessKeys(process.env);
@@ -21,6 +22,7 @@ app.use(pageRouter);
 
 const server = createServer(app);
 
+loadState();
 wireSockets(server);
 
 const port = process.env.PORT || 3000;

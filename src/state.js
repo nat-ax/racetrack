@@ -1,3 +1,9 @@
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+
+const stateFile = ".racetrack/state.json";
+const persistEnabled = process.env.PERSIST === "1";
+
 export const duration = process.argv.includes("--dev") ? 60_000 : 600_000;
 
 export const race = {
@@ -7,7 +13,8 @@ export const race = {
   prevSession: null,
   endsAt: null,
 };
-// example data
+
+// TODO: remove before submit
 export const upcomingSessions = [
   {
     id: 1,
@@ -26,10 +33,102 @@ export const upcomingSessions = [
   {
     id: 2,
     name: "Race 2",
-    drivers: [{ id: 3, name: "Wei", carNumber: 1 }],
+    drivers: [{ id: 1, name: "Kinuski", carNumber: 1 }],
+    drivers: [{ id: 2, name: "Smetana", carNumber: 2 }],
   },
 ];
+
 export const lapStateByCar = new Map();
+
+export const newId = {
+  session: Math.max(0, ...upcomingSessions.map((session) => session.id)) + 1,
+  driver:
+    Math.max(
+      0,
+      ...upcomingSessions.flatMap((session) =>
+        session.drivers.map((driver) => driver.id),
+      ),
+    ) + 1,
+};
+
+/**
+ * Loads previously saved state when PERSIST=1 and a state file exists.
+ */
+export function loadState() {
+  if (!persistEnabled) return;
+
+  let raw;
+  try {
+    raw = readFileSync(stateFile, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") return;
+    throw error;
+  }
+
+  if (!raw.trim()) return;
+
+  let saved;
+  let laps;
+
+  try {
+    saved = JSON.parse(raw);
+
+    if (
+      !saved?.race ||
+      !Array.isArray(saved.upcomingSessions) ||
+      !Array.isArray(saved.lapStateByCar) ||
+      !saved.newId
+    ) {
+      throw new Error("Missing or invalid race state fields.");
+    }
+
+    laps = new Map(saved.lapStateByCar);
+  } catch (error) {
+    throw new Error(`Invalid state file: ${stateFile}`, { cause: error });
+  }
+
+  Object.assign(race, saved.race);
+  Object.assign(newId, saved.newId);
+  upcomingSessions.splice(
+    0,
+    upcomingSessions.length,
+    ...saved.upcomingSessions,
+  );
+  lapStateByCar.clear();
+  for (const [carNumber, car] of laps) {
+    lapStateByCar.set(carNumber, car);
+  }
+
+  if (race.phase === "racing" && race.endsAt <= Date.now()) {
+    race.phase = "finished";
+    race.mode = "Finish";
+    race.endsAt = null;
+    saveState();
+  }
+}
+
+/**
+ * Writes the current runtime state to disk atomically when PERSIST=1.
+ */
+export function saveState() {
+  if (!persistEnabled) return;
+
+  const data = JSON.stringify({
+    race,
+    upcomingSessions,
+    lapStateByCar: [...lapStateByCar],
+    newId,
+  });
+  const tempFile = `${stateFile}.tmp`;
+
+  try {
+    mkdirSync(dirname(stateFile), { recursive: true });
+    writeFileSync(tempFile, data);
+    renameSync(tempFile, stateFile);
+  } catch (error) {
+    console.error(`Could not save race state to ${stateFile}`, error);
+  }
+}
 
 /**
  * Returns a safe copy of the current race state.
