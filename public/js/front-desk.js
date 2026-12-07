@@ -94,6 +94,7 @@ function bindDriverForm(form, eventName, getTarget, onSaved) {
 function resetAddDriverForm() {
   clearPendingAdd();
   driverForm.reset();
+  addCarSelect.querySelector("option:disabled")?.remove();
   driverError.textContent = "";
 }
 
