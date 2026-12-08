@@ -101,3 +101,9 @@
 - **Asked:** Add a run flag for a track map that shows the starting grid, animates each car crossing the lap line, and displays the final standings.
 - **Kept:** Drive the map from the public race state and reuse the table's ranking. The start animation and simulated positions are local to the display.
 - **Changed or rejected:** Moved the map to its own public `/track-map` page so the standings have the full screen. Crossings continue after the Finish flag until the official selects End Session.
+
+## 18. Fix stale crossing animations and unranked finishes
+
+- **Asked:** Fix crossings replayed after returning to a hidden tab, misleading results for untimed cars, and highlights carrying over to the next driver.
+- **Kept:** Resume from the latest lap counts, cancel active highlights at session boundaries, and use the leaderboard's fastest-lap order for timed cars.
+- **Changed or rejected:** List cars without a timed lap as unranked and reserve the finish-line positions for drivers who earned a rank.

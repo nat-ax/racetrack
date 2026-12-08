@@ -52,12 +52,15 @@ function mapDisplay(t) {
   const positions = new Map();
   const passedLine = [];
   const crossings = [];
+  const highlights = new Set();
   const view = {
     setCars(drivers) {
       positions.clear();
       for (const { carNumber } of drivers) positions.set(carNumber, null);
     },
-    setStatus() {},
+    setStatus(message) {
+      this.status = message;
+    },
     gridPosition: (index) => ({ progress: 0.95, lane: index }),
     finishPosition: (index) => ({ progress: 0.98 - index * 0.04, lane: 0 }),
     placeCar(car, progress, lane = 0) {
@@ -65,7 +68,11 @@ function mapDisplay(t) {
       if (previous % 1 > 0.9 && progress % 1 < 0.1) passedLine.push(car);
       positions.set(car, { progress, lane });
     },
-    highlightCar: (car) => crossings.push(car),
+    highlightCar(car) {
+      highlights.add(car);
+      crossings.push(car);
+    },
+    clearHighlights: () => highlights.clear(),
   };
 
   function step() {
@@ -85,6 +92,7 @@ function mapDisplay(t) {
     advance,
     step,
     crossings,
+    highlights,
     passedLine,
     positions,
     view,
@@ -140,7 +148,8 @@ test("start animation leaves official laps untouched and Finish still accepts cr
   });
   advance();
   assert.deepEqual(positions.get(8), view.finishPosition(0));
-  assert.deepEqual(positions.get(3), view.finishPosition(1));
+  assert.equal(positions.has(3), false);
+  assert.equal(view.status, "Race 1 · Final order · Unranked #3");
   assert.deepEqual(crossings, [8, 8]);
 
   const nextLaps = [laps[0]];
@@ -149,6 +158,17 @@ test("start animation leaves official laps untouched and Finish still accepts cr
   assert.deepEqual(positions.get(3), view.gridPosition(0));
   advance();
   assert.deepEqual(crossings, [8, 8]);
+});
+
+test("ending a session without a timed lap leaves the winner's spot empty", (t) => {
+  const { map, positions, view } = mapDisplay(t);
+  const laps = results(1, 0);
+  map.render(live("finished", laps));
+  assert.equal(positions.size, 2);
+
+  map.render({ phase: "idle", prevSession: field, lapResults: laps });
+  assert.equal(view.status, "Race 1 · No timed laps · Unranked #3, #8");
+  assert.equal(positions.size, 0);
 });
 
 test("a reconnect takes the current laps as its baseline", (t) => {
@@ -169,6 +189,80 @@ test("a reconnect takes the current laps as its baseline", (t) => {
   advance();
   assert.deepEqual(crossings, [3]);
 });
+
+test("returning to the tab skips old crossings and animates the next one", (t) => {
+  const { map, advance, step, crossings, passedLine } = mapDisplay(t);
+  map.render(live("racing", results(0, 0)));
+  map.render(live("racing", results(1, 0)));
+  step();
+  map.setVisible(false);
+  for (let lap = 1; lap <= 5; lap++) {
+    map.render(live("finished", results(1, lap)));
+  }
+  map.setVisible(true);
+  advance();
+  assert.deepEqual(passedLine, []);
+  assert.deepEqual(crossings, []);
+
+  map.render(live("finished", results(1, 6)));
+  advance();
+  assert.deepEqual(crossings, [8]);
+});
+
+test("a disconnect discards the snapshot received by a hidden tab", (t) => {
+  const { map, advance, positions, crossings } = mapDisplay(t);
+  map.setVisible(false);
+  map.render(live("racing", results(2, 1)));
+  map.disconnect();
+  map.setVisible(true);
+  advance();
+  assert.equal(positions.size, 0);
+  map.render(live("racing", results(4, 5)));
+  advance();
+  assert.deepEqual([...positions.keys()], [3, 8]);
+  assert.deepEqual(crossings, []);
+});
+
+test("returning after End Session immediately shows the latest ranked finish", (t) => {
+  const { map, advance, positions, crossings, view } = mapDisplay(t);
+  map.render(live("racing", results(1, 1)));
+  map.setVisible(false);
+  const finalLaps = results(2, 2);
+  finalLaps[0].fastestLapMs = 32000;
+  finalLaps[1].fastestLapMs = 29000;
+  map.render(live("finished", finalLaps));
+  map.render({ phase: "idle", prevSession: field, lapResults: finalLaps });
+  map.setVisible(true);
+  advance();
+  assert.equal(view.status, "Race 1 · Final order");
+  assert.deepEqual(positions.get(8), view.finishPosition(0));
+  assert.deepEqual(positions.get(3), view.finishPosition(1));
+  assert.deepEqual(crossings, []);
+});
+
+for (const transition of ["End Session", "a direct session change"]) {
+  test(`${transition} clears the crossing pulse on a reused car`, (t) => {
+    const { map, step, advance, highlights, crossings } = mapDisplay(t);
+    map.render(live("finished", results(1, 0)));
+    const laps = results(2, 0);
+    laps[0].fastestLapMs = 32000;
+    map.render(live("finished", laps));
+    for (let i = 0; i < 60 && !highlights.size; i++) step();
+    assert.deepEqual([...highlights], [3]);
+
+    if (transition === "End Session") {
+      map.render({ phase: "idle", prevSession: field, lapResults: laps });
+    } else {
+      map.render({
+        ...live("racing", results(0, 0)),
+        activeSession: { ...field, id: 2 },
+      });
+    }
+    assert.equal(highlights.size, 0);
+    advance();
+    assert.deepEqual(crossings, [3]);
+  });
+}
 
 test("fastest laps rank first, with ties resolved by car number", () => {
   const drivers = Object.freeze([

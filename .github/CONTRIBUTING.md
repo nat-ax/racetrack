@@ -37,8 +37,10 @@ Run `npm start` or `npm run dev` and open `/track-map` for the animated
 circuit or `/leader-board` for the standings. The circuit is visible before
 the first race, even with an empty roster. Cars appear when Race Control
 starts the session. The map shows simulated positions between recorded
-crossings, including under the Finish flag. End Session locks the cars in
-leaderboard order until the next race starts.
+crossings, including under the Finish flag. End Session lines up cars with
+timed laps in leaderboard order and lists the other car numbers as unranked.
+If nobody recorded a timed lap, the map shows “No timed laps” and an empty
+circuit. The results stay on screen until the next race starts.
 
 ## Pull Request
 

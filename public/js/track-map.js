@@ -17,6 +17,12 @@ if (typeof document !== "undefined") {
   const map = createTrackMapController(view);
   const fullscreenButton = document.getElementById("fullscreen-button");
 
+  function syncVisibility() {
+    map.setVisible(!document.hidden);
+  }
+  document.addEventListener("visibilitychange", syncVisibility);
+  syncVisibility();
+
   fullscreenButton.addEventListener("click", async () => {
     if (!document.fullscreenElement) {
       await document.documentElement.requestFullscreen();
@@ -62,6 +68,7 @@ function createTrackMapView(container) {
       marker,
       body: marker.querySelector(".track-map-body"),
       pulse: marker.querySelector(".track-map-pulse"),
+      highlight: null,
       title: marker.querySelector("title"),
     };
   }
@@ -99,12 +106,17 @@ function createTrackMapView(container) {
     car.body.setAttribute("transform", `rotate(${(heading * 180) / Math.PI})`);
   }
 
+  function cancelHighlight(car) {
+    car.highlight?.cancel();
+    car.highlight = null;
+  }
+
   function highlightCar(carNumber) {
     const car = cars.get(carNumber);
     if (!car) return;
     layer.append(car.marker);
-    car.pulse.getAnimations().forEach((animation) => animation.cancel());
-    car.pulse.animate(
+    cancelHighlight(car);
+    car.highlight = car.pulse.animate(
       [{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }],
       900,
     );
@@ -117,6 +129,9 @@ function createTrackMapView(container) {
     setCars,
     placeCar,
     highlightCar,
+    clearHighlights() {
+      for (const car of cars.values()) cancelHighlight(car);
+    },
     gridPosition(index) {
       const row = Math.floor(index / 2);
       const column = index % 2;
@@ -135,6 +150,8 @@ export function createTrackMapController(view) {
   const cars = new Map();
   let activeId = null;
   let sawIdle = false;
+  let visible = true;
+  let latestState = null;
 
   // Reserve separate stretches of track so parked markers stay readable.
   function chooseDestination(car) {
@@ -151,6 +168,7 @@ export function createTrackMapController(view) {
     for (const car of cars.values()) {
       if (car.frame !== null) cancelAnimationFrame(car.frame);
     }
+    view.clearHighlights();
     cars.clear();
     activeId = null;
   }
@@ -221,16 +239,31 @@ export function createTrackMapController(view) {
       return;
     }
 
-    const drivers = sortByFastestLap(state.lapResults);
-    view.setStatus(`${state.prevSession.name} · Final order`);
-    view.setCars(drivers);
-    drivers.forEach(({ carNumber }, index) => {
+    const ranked = [];
+    const unranked = [];
+    for (const driver of sortByFastestLap(state.lapResults)) {
+      if (Number.isFinite(driver.fastestLapMs)) {
+        ranked.push(driver);
+      } else {
+        unranked.push(`#${driver.carNumber}`);
+      }
+    }
+    const status = [
+      state.prevSession.name,
+      ranked.length ? "Final order" : "No timed laps",
+    ];
+    if (unranked.length) status.push(`Unranked ${unranked.join(", ")}`);
+    view.setStatus(status.join(" · "));
+    view.setCars(ranked);
+    ranked.forEach(({ carNumber }, index) => {
       const { progress, lane } = view.finishPosition(index);
       view.placeCar(carNumber, progress, lane);
     });
   }
 
   function render(state) {
+    latestState = state;
+    if (!visible) return;
     if (state.phase === "idle") {
       renderIdle(state);
       return;
@@ -280,12 +313,25 @@ export function createTrackMapController(view) {
     }
   }
 
+  function setVisible(nextVisible) {
+    if (visible === nextVisible) return;
+    visible = nextVisible;
+    if (visible) {
+      if (latestState) render(latestState);
+    } else {
+      // Discard pending crossings. On return, render the newest snapshot as a baseline.
+      clearRace();
+      sawIdle = false;
+    }
+  }
+
   function disconnect() {
+    latestState = null;
     clearRace();
     sawIdle = false;
     view.setStatus("Connection lost · Waiting for race data");
     view.setCars([]);
   }
 
-  return { render, disconnect };
+  return { render, setVisible, disconnect };
 }
