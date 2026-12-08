@@ -1,14 +1,6 @@
 import { getAvailableCarNumbers } from "../../public/js/car-numbers.js";
 import { syncScreens } from "../sockets.js";
-import { upcomingSessions } from "../state.js";
-
-const sessionIds = upcomingSessions.map((session) => session.id);
-const driverIds = upcomingSessions.flatMap((session) =>
-  session.drivers.map((driver) => driver.id),
-);
-
-let nextSessionNumber = Math.max(0, ...sessionIds) + 1;
-let nextDriverId = Math.max(0, ...driverIds) + 1;
+import { newId, upcomingSessions } from "../state.js";
 
 export function registerFrontDeskHandlers(namespace) {
   namespace.on("connection", (socket) => {
@@ -40,12 +32,12 @@ export function registerFrontDeskHandlers(namespace) {
     socket.emit("sessions:upcoming", upcomingSessions);
     socket.on("sessions:create", () => {
       upcomingSessions.push({
-        id: nextSessionNumber,
-        name: `Race ${nextSessionNumber}`,
+        id: newId.session,
+        name: `Race ${newId.session}`,
         drivers: [],
       });
 
-      nextSessionNumber += 1;
+      newId.session += 1;
 
       syncScreens({ queueChanged: true });
     });
@@ -133,8 +125,8 @@ export function registerFrontDeskHandlers(namespace) {
         return { ok: false, error: "That car is not available in this race." };
       }
 
-      session.drivers.push({ id: nextDriverId, name, carNumber });
-      nextDriverId += 1;
+      session.drivers.push({ id: newId.driver, name, carNumber });
+      newId.driver += 1;
       return { ok: true };
     });
     socket.on("drivers:remove", (request) => {

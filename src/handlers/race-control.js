@@ -9,7 +9,22 @@ import {
 
 let raceTimeout = null;
 
+function setRaceTimer() {
+  if (race.phase !== "racing") return;
+
+  const msLeft = race.endsAt - Date.now();
+  if (msLeft <= 0) {
+    finishRace();
+    return;
+  }
+
+  clearTimeout(raceTimeout);
+  raceTimeout = setTimeout(finishRace, msLeft);
+}
+
 export function registerRaceControlHandlers(namespace) {
+  setRaceTimer();
+
   namespace.on("connection", (socket) => {
     socket.emit("race:state", getState());
 
@@ -68,7 +83,7 @@ export function startRace(sessionId) {
   race.phase = "racing";
   race.mode = "Safe";
   race.endsAt = Date.now() + duration;
-  raceTimeout = setTimeout(finishRace, duration);
+  setRaceTimer();
 
   syncScreens({ queueChanged: true });
 }

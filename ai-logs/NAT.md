@@ -41,3 +41,9 @@
 - **Asked** — Help with timer implementation, error handling. Update/add JSDocs.
 - **Kept** — Time offset formula. JSDocs.
 - **Changed or rejected** — Rejected error handling.
+
+## 8. Persist race state
+
+- **Asked** — Add file reading and writing, startup writability check, and JSDocs.
+- **Kept** — File reading and writing, writability check and JSDocs.
+- **Changed or rejected** — Refactored error handling. Rejected blocking live race actions when a backup write fails.
