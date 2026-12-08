@@ -44,6 +44,6 @@
 
 ## 8. Persist race state
 
-- **Asked** — Add file reading and writing. Copy data to exportable consts. Add JSDocs.
-- **Kept** — File reading, writing. JSDOcs.
-- **Changed or rejected** — Refactored error handling.
+- **Asked** — Add file reading and writing, startup writability check, and JSDocs.
+- **Kept** — File reading and writing, writability check and JSDocs.
+- **Changed or rejected** — Refactored error handling. Rejected blocking live race actions when a backup write fails.

@@ -1,4 +1,11 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import {
+  accessSync,
+  constants,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname } from "node:path";
 
 const stateFile = ".racetrack/state.json";
@@ -58,6 +65,16 @@ export const newId = {
  */
 export function loadState() {
   if (!persistEnabled) return;
+
+  const stateDir = dirname(stateFile);
+  try {
+    mkdirSync(stateDir, { recursive: true });
+    accessSync(stateDir, constants.W_OK);
+  } catch (error) {
+    throw new Error(`State directory is not writable: ${stateDir}`, {
+      cause: error,
+    });
+  }
 
   let raw;
   try {
