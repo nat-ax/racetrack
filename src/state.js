@@ -33,8 +33,10 @@ export const upcomingSessions = [
   {
     id: 2,
     name: "Race 2",
-    drivers: [{ id: 1, name: "Kinuski", carNumber: 1 }],
-    drivers: [{ id: 2, name: "Smetana", carNumber: 2 }],
+    drivers: [
+      { id: 1, name: "Kinuski", carNumber: 1 },
+      { id: 2, name: "Smetana", carNumber: 2 },
+    ],
   },
 ];
 
