@@ -6,6 +6,7 @@ const sessionList = document.getElementById("session-list");
 const driversHeading = document.getElementById("drivers-heading");
 const driverList = document.getElementById("driver-list");
 const driverForm = document.getElementById("add-driver-form");
+const driverControls = document.getElementById("add-driver-controls");
 const driverNameInput = document.getElementById("driver-name");
 const addCarSelect = document.getElementById("add-driver-car");
 const driverError = document.getElementById("driver-error");
@@ -164,6 +165,7 @@ function renderSessions(sessions) {
     driverList.replaceChildren();
     driversHeading.textContent = "No upcoming sessions";
     driverForm.hidden = true;
+    driverControls.hidden = false;
     sessionFull.hidden = true;
     return;
   }
@@ -214,7 +216,8 @@ function renderDrivers(session) {
     driverList.replaceChildren(...rows);
   }
   const isFull = availableCars.length === 0;
-  driverForm.hidden = isFull;
+  driverForm.hidden = false;
+  driverControls.hidden = isFull;
   sessionFull.hidden = !isFull;
 }
 
