@@ -7,7 +7,6 @@
   grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
   gap: clamp(1.5rem, 3vw, 3.5rem);
   padding: clamp(1.5rem, 3vw, 3.5rem) var(--banner-gutter);
-  border-top: 1px solid var(--border-color);
 }
 
 .fd-section-heading {
@@ -287,10 +286,6 @@
 }
 
 @media (max-width: 48rem) {
-  #app:has(.front-desk) {
-    --banner-height: max(6.75rem, 21vw);
-  }
-
   .fd-columns {
     grid-template-columns: minmax(0, 1fr);
   }

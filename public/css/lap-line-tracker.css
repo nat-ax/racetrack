@@ -1,6 +1,5 @@
 .lap-line-tracker {
   padding: clamp(1rem, 3vw, 3.5rem) var(--banner-gutter);
-  border-top: 1px solid var(--border-color);
   font-family: system-ui, sans-serif;
 }
 
@@ -119,12 +118,6 @@
 #car-buttons button:focus-visible {
   outline: 2px solid var(--accent-color);
   outline-offset: -3px;
-}
-
-@media (max-width: 48rem) {
-  #app:has(.lap-line-tracker) {
-    --banner-height: max(6.75rem, 21vw);
-  }
 }
 
 @media (max-width: 42rem), (orientation: portrait) {

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{{title}} - Beachside Racetrack</title>
+    <title>{{title}} • Beachside Racetrack</title>
     <link rel="icon" href="/images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="/css/base.css" />
     <script src="/socket.io/socket.io.js" defer></script>
@@ -18,7 +18,7 @@
   </head>
   <body id="app">
     <header class="site-banner">
-      <p class="site-banner-title">Beachside Racetrack</p>
+      <a class="site-banner-title" href="/">Beachside Racetrack</a>
     </header>
     {{#if requiresAuth}} {{> auth}}
     <div id="staff-screen" hidden>{{{body}}}</div>

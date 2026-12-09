@@ -153,11 +153,6 @@
 /* Mobile displays */
 
 @media (max-height: 750px) and (min-width: 601px) {
-  body:has(.leader-board) {
-    --banner-height: 9rem;
-    --banner-title-size: 3rem;
-  }
-
   .leader-board {
     width: 94%;
     padding: 0.5rem 0;

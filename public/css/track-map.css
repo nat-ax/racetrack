@@ -1,8 +1,3 @@
-body:has(.track-map) {
-  --banner-height: clamp(5.37rem, 18dvh, 15rem);
-  --banner-title-size: clamp(1.95rem, min(5.3vw, 5.7dvh), 6rem);
-}
-
 .track-map {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
