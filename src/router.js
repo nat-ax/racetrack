@@ -41,12 +41,7 @@ for (const { endpoint, title, view, css, script } of publicInterfaces) {
   });
 }
 
-pageRouter.use((req, res) => {
-  if (req.method !== "GET" && req.method !== "HEAD") {
-    res.sendStatus(404);
-    return;
-  }
-
+pageRouter.get("/{*path}", (req, res) => {
   res.status(404).render("index", {
     title: "Page Not Found",
     css: "/css/index.css",
