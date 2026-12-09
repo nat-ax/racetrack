@@ -1,5 +1,10 @@
 <main class="home">
-  <h1>Home</h1>
+  <h1>{{#if notFoundPath}}Page Not Found{{else}}Home{{/if}}</h1>
+  {{#if notFoundPath}}
+  <p class="error error-banner" role="alert">
+    Page not found: <code>{{notFoundPath}}</code>
+  </p>
+  {{/if}}
   <nav class="home-navigation" aria-label="Racetrack pages">
     {{#each pageGroups}}
     <section class="home-page-group">
