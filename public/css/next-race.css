@@ -1,4 +1,7 @@
 .next-race {
+  display: flex;
+  flex-direction: column;
+  height: var(--page-content-height);
   padding: clamp(0.75rem, 2dvh, 1.5rem) var(--banner-gutter);
   color: var(--text-color);
   font-family: system-ui, sans-serif;
@@ -6,25 +9,35 @@
 
 #paddock-message {
   margin-bottom: clamp(0.75rem, 2dvh, 1.5rem);
-  padding: 1rem;
+  padding: clamp(0.6rem, 1.2dvh, 1rem);
   background-color: var(--hazard-color);
   color: var(--bg-color);
-  font-size: 1.5rem;
+  font-size: clamp(1rem, min(2vw, 2.5dvh), 1.5rem);
   font-weight: 700;
   text-align: center;
 }
 
+.next-race-drivers {
+  flex: 1;
+  min-height: 0;
+}
+
 .next-race-drivers table {
   width: 100%;
+  height: 100%;
   border-collapse: collapse;
-  font-size: 1.5rem;
+  font-size: clamp(1.1rem, min(2.4vw, 3.2dvh), 2.15rem);
   background-color: var(--surface-color);
   border: 1px solid var(--border-color);
 }
 
+.next-race-drivers thead {
+  height: 1px;
+}
+
 .next-race-drivers th,
 .next-race-drivers td {
-  padding: 1rem;
+  padding: clamp(0.4rem, 1dvh, 0.9rem) clamp(0.5rem, 1.2vw, 1rem);
   text-align: left;
   border-bottom: 1px solid var(--border-color);
 }
@@ -33,6 +46,12 @@
   background-color: var(--surface-raised-color);
   color: var(--text-muted-color);
   text-transform: uppercase;
+  font-size: 0.85em;
+  letter-spacing: 0.04em;
+}
+
+.next-race-drivers tbody tr {
+  height: 12.5%;
 }
 
 .next-race-drivers td:first-child {
@@ -45,20 +64,16 @@
   overflow-wrap: anywhere;
 }
 
-@media (max-height: 750px) {
-  .next-race-drivers table {
-    font-size: 1.2rem;
-  }
-
-  .next-race-drivers th,
-  .next-race-drivers td {
-    padding: 0.55rem 0.85rem;
-  }
+.next-race-drivers tr.is-empty td {
+  color: var(--text-muted-color);
+  font-weight: 400;
+  opacity: 0.45;
 }
 
 @media (max-width: 600px) {
-  #paddock-message {
-    font-size: 1rem;
+  .next-race {
+    height: auto;
+    min-height: var(--page-content-height);
   }
 
   .next-race-drivers table {
@@ -67,6 +82,6 @@
 
   .next-race-drivers th,
   .next-race-drivers td {
-    padding: 0.75rem;
+    padding: 0.65rem 0.75rem;
   }
 }

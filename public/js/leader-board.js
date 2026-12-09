@@ -1,11 +1,14 @@
 import { socket } from "./public-socket.js";
 import { renderTimer, sortByFastestLap, stopTimer } from "./time.js";
 
+const maxRows = 8;
+
 const raceTimer = document.getElementById("race-timer");
 const tableBody = document.getElementById("leader-board-body");
 const raceMode = document.getElementById("race-mode");
 const connectionStatus = document.getElementById("connection-status");
-const raceResults = document.getElementById("race-results");
+
+renderLeaderboard([]);
 
 socket.on("disconnect", handleConnectionLoss);
 socket.on("connect_error", handleConnectionLoss);
@@ -15,19 +18,30 @@ socket.on("server:ready", (message) => {
 socket.on("race:state", (state) => {
   const sortedDrivers = sortByFastestLap(state.lapResults);
   renderLeaderboard(sortedDrivers);
-  renderRaceMode(state.mode);
-  renderTimer(raceTimer, state);
+
+  if (state.activeSession === null) {
+    stopTimer();
+    raceTimer.textContent = "--:--";
+    raceMode.textContent = "—";
+    delete raceMode.dataset.mode;
+  } else {
+    renderRaceMode(state.mode);
+    renderTimer(raceTimer, state);
+  }
+
   connectionStatus.hidden = true;
 });
+
 function handleConnectionLoss() {
   connectionStatus.hidden = false;
-  raceResults.hidden = true;
   stopTimer();
 
-  raceTimer.textContent = "—";
-  raceMode.textContent = "Waiting for race state…";
+  raceTimer.textContent = "--:--";
+  raceMode.textContent = "—";
   delete raceMode.dataset.mode;
+  renderLeaderboard([]);
 }
+
 function formatLapTime(milliseconds) {
   if (milliseconds === null) {
     return "—";
@@ -41,30 +55,36 @@ function formatLapTime(milliseconds) {
 }
 
 function renderLeaderboard(sortedDrivers) {
-  raceResults.hidden = sortedDrivers.length === 0;
-
   tableBody.replaceChildren();
 
-  sortedDrivers.forEach((driver, index) => {
+  for (let index = 0; index < maxRows; index++) {
+    const driver = sortedDrivers[index];
     const row = document.createElement("tr");
 
-    const values = [
-      driver.fastestLapMs === null ? "—" : index + 1,
-      driver.carNumber,
-      driver.driverName,
-      formatLapTime(driver.fastestLapMs),
-      driver.currentLap,
-    ];
+    const values = driver
+      ? [
+          driver.fastestLapMs === null ? "—" : index + 1,
+          driver.carNumber,
+          driver.driverName,
+          formatLapTime(driver.fastestLapMs),
+          driver.currentLap,
+        ]
+      : ["", "", "", "", ""];
 
-    values.forEach((value) => {
+    if (!driver) {
+      row.className = "is-empty";
+    }
+
+    for (const value of values) {
       const cell = document.createElement("td");
       cell.textContent = value;
       row.appendChild(cell);
-    });
+    }
 
     tableBody.appendChild(row);
-  });
+  }
 }
+
 function renderRaceMode(mode) {
   raceMode.textContent = mode;
   raceMode.dataset.mode = mode.toLowerCase();
