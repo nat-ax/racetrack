@@ -55,22 +55,6 @@ body {
   color: var(--text-color);
 }
 
-body::before {
-  position: absolute;
-  z-index: -1;
-  top: 0;
-  right: 0;
-  left: 32%;
-  height: clamp(12rem, 36dvh, 24rem);
-  background:
-    linear-gradient(to top, var(--bg-color) 2%, transparent 32%),
-    linear-gradient(rgb(0 0 0 / 50%), rgb(0 0 0 / 50%)),
-    url("/images/base.jpeg") center 60% / cover no-repeat;
-  mask-image: linear-gradient(to right, transparent 2%, black 22%);
-  pointer-events: none;
-  content: "";
-}
-
 h1 {
   color: var(--text-color);
   font-family: "Driftline", "Barlow Semi Condensed", system-ui, sans-serif;
@@ -135,6 +119,19 @@ h1 {
   position: relative;
   min-height: var(--banner-height);
   padding: var(--banner-title-top) var(--banner-gutter) 0;
+}
+
+.site-banner::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 32%;
+  background:
+    linear-gradient(to top, var(--bg-color) 2%, transparent 28%),
+    linear-gradient(rgb(0 0 0 / 45%), rgb(0 0 0 / 45%)),
+    url("/images/base.jpeg") center 44% / cover no-repeat;
+  mask-image: linear-gradient(to right, transparent 2%, black 22%);
+  pointer-events: none;
+  content: "";
 }
 
 .site-banner-title {

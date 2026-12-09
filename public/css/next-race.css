@@ -9,10 +9,10 @@
 
 #paddock-message {
   margin-bottom: clamp(0.75rem, 2dvh, 1.5rem);
-  padding: clamp(0.6rem, 1.2dvh, 1rem);
+  padding: clamp(0.65rem, 1.4dvh, 1.15rem);
   background-color: var(--hazard-color);
   color: var(--bg-color);
-  font-size: clamp(1rem, min(2vw, 2.5dvh), 1.5rem);
+  font-size: clamp(1.25rem, min(3vw, 3.8dvh), 2.5rem);
   font-weight: 700;
   text-align: center;
 }

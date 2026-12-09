@@ -19,15 +19,8 @@ socket.on("race:state", (state) => {
   const sortedDrivers = sortByFastestLap(state.lapResults);
   renderLeaderboard(sortedDrivers);
 
-  if (state.activeSession === null) {
-    stopTimer();
-    raceTimer.textContent = "--:--";
-    raceMode.textContent = "—";
-    delete raceMode.dataset.mode;
-  } else {
-    renderRaceMode(state.mode);
-    renderTimer(raceTimer, state);
-  }
+  renderRaceMode(state.mode);
+  renderTimer(raceTimer, state);
 
   connectionStatus.hidden = true;
 });
