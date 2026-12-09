@@ -1,5 +1,5 @@
 import { socket } from "./public-socket.js";
-import { renderTimer, stopTimer } from "./time.js";
+import { renderTimer, sortByFastestLap, stopTimer } from "./time.js";
 
 const fullscreenButton = document.getElementById("fullscreen-button");
 const raceTimer = document.getElementById("race-timer");
@@ -22,7 +22,8 @@ socket.on("server:ready", (message) => {
   console.log(message);
 });
 socket.on("race:state", (state) => {
-  renderLeaderboard(state.lapResults);
+  const sortedDrivers = sortByFastestLap(state.lapResults);
+  renderLeaderboard(sortedDrivers);
   renderRaceMode(state.mode);
   renderTimer(raceTimer, state);
   connectionStatus.hidden = true;
@@ -48,22 +49,8 @@ function formatLapTime(milliseconds) {
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}.${String(ms).padStart(3, "0")}`;
 }
 
-function sortDrivers(drivers) {
-  return [...drivers].sort((a, b) => {
-    const timeA = a.fastestLapMs ?? Infinity;
-    const timeB = b.fastestLapMs ?? Infinity;
-
-    if (timeA === timeB) {
-      return a.carNumber - b.carNumber;
-    }
-
-    return timeA - timeB;
-  });
-}
-
-function renderLeaderboard(drivers) {
-  raceResults.hidden = drivers.length === 0;
-  const sortedDrivers = sortDrivers(drivers);
+function renderLeaderboard(sortedDrivers) {
+  raceResults.hidden = sortedDrivers.length === 0;
 
   tableBody.replaceChildren();
 

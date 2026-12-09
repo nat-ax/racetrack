@@ -1,0 +1,90 @@
+body:has(.track-map) {
+  --banner-height: clamp(5.37rem, 18dvh, 15rem);
+  --banner-title-size: clamp(1.95rem, min(5.3vw, 5.7dvh), 6rem);
+}
+
+.track-map {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 94%;
+  height: var(--page-content-height);
+  margin: 0 auto;
+  padding-block: clamp(0.5rem, 2dvh, 1.5rem);
+  font-family: system-ui, sans-serif;
+}
+
+.track-map > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: clamp(0.5rem, 1.5vw, 1rem);
+  border: 1px solid var(--border-color);
+  background-color: var(--surface-raised-color);
+}
+
+#track-map-status {
+  color: var(--text-color);
+  font-size: clamp(0.875rem, 1.6vw, 1.75rem);
+  overflow-wrap: anywhere;
+}
+
+.track-map button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--primary-color);
+  background-color: var(--primary-color);
+  color: var(--text-color);
+  font:
+    700 clamp(0.8rem, 1vw, 1.15rem) system-ui,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.track-map-diagram {
+  min-height: 0;
+  padding: clamp(0rem, 1vw, 1rem);
+  border: 1px solid var(--border-color);
+  border-top: 0;
+  background-color: var(--surface-color);
+  background-image: radial-gradient(circle, #303035 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.track-map-diagram svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.track-map-line-label {
+  fill: var(--text-color);
+  font:
+    700 16px system-ui,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.track-map-number {
+  fill: #16161a;
+  stroke: currentColor;
+  stroke-width: 3px;
+  paint-order: stroke;
+  font:
+    800 21px/1 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (orientation: portrait) {
+  .track-map {
+    width: 96%;
+    height: auto;
+  }
+
+  .track-map-diagram {
+    aspect-ratio: 640 / 260;
+  }
+}

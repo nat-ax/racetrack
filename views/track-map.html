@@ -1,0 +1,58 @@
+<main id="track-map" class="track-map" aria-labelledby="track-map-title">
+  <header>
+    <h1 id="track-map-title">Track Map</h1>
+    <p id="track-map-status" role="status">Waiting for race state…</p>
+    <button type="button" id="fullscreen-button">Fullscreen</button>
+  </header>
+  <div id="track-map-diagram" class="track-map-diagram">
+    <svg viewBox="0 0 640 260" role="img">
+      <title>Track map and car positions</title>
+      <desc></desc>
+      <defs>
+        <path
+          id="track-map-course"
+          d="M420 202 H514 Q543 202 561 181 L590 146
+             Q612 119 592 95 L564 64 Q545 43 523 56 L469 86
+             Q450 97 430 88 L354 51 Q339 44 318 44 H254 Q228 44 211 62
+             L178 96 Q164 111 144 107 L111 101 Q91 97 75 113 L51 139
+             Q30 162 53 185 Q69 202 98 202 H420 Z"
+        />
+        <pattern
+          id="track-map-checks"
+          width="8"
+          height="8"
+          patternUnits="userSpaceOnUse"
+        >
+          <rect width="8" height="8" fill="#f3f3f3" />
+          <path d="M0 0h4v4H0z M4 4h4v4H4z" fill="#222429" />
+        </pattern>
+      </defs>
+      <g fill="none" stroke-linejoin="round">
+        <use href="#track-map-course" stroke="#5f6065" stroke-width="48" />
+        <use href="#track-map-course" stroke="#282b30" stroke-width="44" />
+        <use
+          href="#track-map-course"
+          stroke="#4d5056"
+          stroke-width="1.5"
+          stroke-dasharray="6 9"
+        />
+      </g>
+      <rect
+        x="416"
+        y="179"
+        width="8"
+        height="46"
+        fill="url(#track-map-checks)"
+      />
+      <path d="M420 228v10h12" fill="none" stroke="#ed6d78" stroke-width="2" />
+      <text x="439" y="244" class="track-map-line-label">Lap line</text>
+      <path
+        d="M468 221h24l-5 -4m5 4-5 4"
+        fill="none"
+        stroke="#bcbcbc"
+        stroke-width="2"
+      />
+      <g class="track-map-cars"></g>
+    </svg>
+  </div>
+</main>
