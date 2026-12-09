@@ -47,3 +47,9 @@
 - **Asked** — Add file reading and writing, startup writability check, and JSDocs.
 - **Kept** — File reading and writing, writability check and JSDocs.
 - **Changed or rejected** — Refactored error handling. Rejected blocking live race actions when a backup write fails.
+
+## 9. Handle unsupported routes (404)
+
+- **Asked** — Handle unsupported endpoints by showing the homepage with a `<path> not found. Supported screens:` message.
+- **Kept** — Express catch-all middleware rendering `index` with HTTP 404, alert banner.
+- **Changed or rejected** — Rendered `index` directly with HTTP 404 instead of redirecting to `/?notFound=...` to keep proper 404 status codes and avoid query-string spoofing. Changed error styles.
