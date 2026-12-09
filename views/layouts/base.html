@@ -10,6 +10,8 @@
     {{#if requiresAuth}}
     <link rel="stylesheet" href="/css/auth.css" />
     <script type="module" src="/js/auth.js"></script>
+    {{/if}} {{#if isPublic}}
+    <script type="module" src="/js/fullscreen.js"></script>
     {{/if}} {{#if css}}
     <link rel="stylesheet" href="{{css}}" />
     {{/if}} {{#if script}}
@@ -19,6 +21,7 @@
   <body id="app">
     <header class="site-banner">
       <a class="site-banner-title" href="/">Beachside Racetrack</a>
+      {{#if isPublic}} {{> fullscreen}} {{/if}}
     </header>
     {{#if requiresAuth}} {{> auth}}
     <div id="staff-screen" hidden>{{{body}}}</div>

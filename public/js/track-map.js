@@ -15,21 +15,12 @@ if (typeof document !== "undefined") {
   const { socket } = await import("./public-socket.js");
   const view = createTrackMapView(document.getElementById("track-map"));
   const map = createTrackMapController(view);
-  const fullscreenButton = document.getElementById("fullscreen-button");
 
   function syncVisibility() {
     map.setVisible(!document.hidden);
   }
   document.addEventListener("visibilitychange", syncVisibility);
   syncVisibility();
-
-  fullscreenButton.addEventListener("click", async () => {
-    if (!document.fullscreenElement) {
-      await document.documentElement.requestFullscreen();
-    } else {
-      await document.exitFullscreen();
-    }
-  });
 
   socket.on("race:state", map.render);
   socket.on("disconnect", map.disconnect);

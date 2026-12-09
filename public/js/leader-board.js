@@ -1,20 +1,11 @@
 import { socket } from "./public-socket.js";
 import { renderTimer, sortByFastestLap, stopTimer } from "./time.js";
 
-const fullscreenButton = document.getElementById("fullscreen-button");
 const raceTimer = document.getElementById("race-timer");
 const tableBody = document.getElementById("leader-board-body");
 const raceMode = document.getElementById("race-mode");
 const connectionStatus = document.getElementById("connection-status");
 const raceResults = document.getElementById("race-results");
-
-fullscreenButton.addEventListener("click", async () => {
-  if (!document.fullscreenElement) {
-    await document.documentElement.requestFullscreen();
-  } else {
-    await document.exitFullscreen();
-  }
-});
 
 socket.on("disconnect", handleConnectionLoss);
 socket.on("connect_error", handleConnectionLoss);

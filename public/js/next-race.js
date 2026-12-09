@@ -1,19 +1,10 @@
 import { socket } from "./public-socket.js";
 
-const fullscreenButton = document.getElementById("fullscreen-button");
 const sessionName = document.getElementById("session-name");
 const tableBody = document.getElementById("next-race-body");
 const paddockMessage = document.getElementById("paddock-message");
 const connectionStatus = document.getElementById("connection-status");
 const driversSection = document.getElementById("next-race-drivers");
-
-fullscreenButton.addEventListener("click", async () => {
-  if (!document.fullscreenElement) {
-    await document.documentElement.requestFullscreen();
-  } else {
-    await document.exitFullscreen();
-  }
-});
 
 socket.on("race:state", (state) => {
   console.log("Received state:", state);

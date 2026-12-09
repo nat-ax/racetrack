@@ -34,31 +34,6 @@
   font-size: clamp(1rem, 2vw, 2rem);
 }
 
-#fullscreen-button {
-  position: fixed;
-  top: 1rem;
-  right: 1rem;
-  z-index: 10;
-}
-#fullscreen-button {
-  position: fixed;
-  top: 1rem;
-  right: 1rem;
-  z-index: 10;
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--primary-color);
-  background-color: var(--primary-color);
-  color: var(--text-color);
-  font-family: system-ui, sans-serif;
-  font-size: 1rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-}
-:fullscreen #fullscreen-button {
-  display: none;
-}
 #race-name {
   font-size: clamp(1.5rem, 5vmin, 4rem);
   font-weight: 600;
@@ -70,14 +45,6 @@
     position: relative;
     min-height: calc(100dvh - 150px);
     padding: 1rem;
-  }
-
-  #fullscreen-button {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    font-size: 0.75rem;
-    padding: 0.4rem 0.75rem;
   }
 }
 @media (max-height: 700px) {

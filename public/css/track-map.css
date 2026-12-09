@@ -24,19 +24,6 @@
   overflow-wrap: anywhere;
 }
 
-.track-map button {
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--primary-color);
-  background-color: var(--primary-color);
-  color: var(--text-color);
-  font:
-    700 clamp(0.8rem, 1vw, 1.15rem) system-ui,
-    sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-}
-
 .track-map-diagram {
   min-height: 0;
   padding: clamp(0rem, 1vw, 1rem);

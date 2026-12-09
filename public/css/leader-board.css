@@ -6,12 +6,6 @@
   font-family: system-ui, sans-serif;
 }
 
-.leader-board-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
 /* Race status */
 
 .race-status {
@@ -118,21 +112,6 @@
   white-space: nowrap;
 }
 
-/* Fullscreen button */
-
-#fullscreen-button {
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--primary-color);
-  background-color: var(--primary-color);
-  color: var(--text-color);
-  font-family: inherit;
-  font-size: 1rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-}
-
 /* Shorter displays */
 
 @media (max-height: 750px) {
@@ -225,10 +204,6 @@
     letter-spacing: 0;
     overflow-wrap: normal;
     word-break: normal;
-  }
-
-  #fullscreen-button {
-    font-size: 0.8rem;
   }
 }
 #connection-status {

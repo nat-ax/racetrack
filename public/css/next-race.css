@@ -6,12 +6,6 @@
   font-family: system-ui, sans-serif;
 }
 
-.next-race-header {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-}
-
 .session-info {
   margin: 1rem 0;
   padding: 1rem;
@@ -72,18 +66,6 @@
   overflow-wrap: anywhere;
 }
 
-#fullscreen-button {
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--primary-color);
-  background-color: var(--primary-color);
-  color: var(--text-color);
-  font-family: inherit;
-  font-size: 1rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
 #connection-status {
   margin: 1rem 0;
   padding: 0.75rem;
@@ -115,9 +97,5 @@
   .next-race-drivers th,
   .next-race-drivers td {
     padding: 0.75rem;
-  }
-
-  #fullscreen-button {
-    font-size: 0.8rem;
   }
 }

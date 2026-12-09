@@ -186,3 +186,40 @@ h1 {
 #staff-screen > .race-control {
   height: auto;
 }
+
+#fullscreen-button {
+  position: fixed;
+  top: var(--banner-title-top);
+  right: var(--banner-gutter);
+  z-index: 10;
+  padding: 0.65rem 1.25rem;
+  border: 1px solid var(--primary-color);
+  background-color: var(--primary-color);
+  color: var(--text-color);
+  font:
+    700 clamp(0.9rem, 1.2vw, 1.2rem) system-ui,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+#fullscreen-button:hover {
+  border-color: var(--accent-color);
+}
+
+#fullscreen-button:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+}
+
+:fullscreen #fullscreen-button {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  #fullscreen-button {
+    padding: 0.45rem 0.85rem;
+    font-size: 0.85rem;
+  }
+}
