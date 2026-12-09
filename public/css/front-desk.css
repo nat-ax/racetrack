@@ -87,7 +87,11 @@
   inset: 0 -2rem;
   background:
     linear-gradient(to right, transparent 30%, #121214 94%),
-    repeating-conic-gradient(#19191b 0% 25%, #9f1226 0% 50%) 0 0 / 4.5rem 2.5rem;
+    repeating-conic-gradient(
+        #19191b 0% 25%,
+        color-mix(in srgb, var(--primary-color) 80%, #000) 0% 50%
+      )
+      0 0 / 4.5rem 2.5rem;
   transform: skewX(-27deg);
   content: "";
 }
@@ -266,7 +270,7 @@
 
 #driver-error,
 .fd-driver-edit-error {
-  color: var(--accent-color);
+  color: var(--error-color);
   overflow-wrap: anywhere;
 }
 

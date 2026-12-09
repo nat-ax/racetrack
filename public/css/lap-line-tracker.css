@@ -98,7 +98,11 @@
   inset: 0 -2rem 0 30%;
   background:
     linear-gradient(to right, #19191b, transparent 80%),
-    repeating-conic-gradient(#19191b 0% 25%, #7e1725 0% 50%) 0 0 / 4.5rem 2.5rem;
+    repeating-conic-gradient(
+        #19191b 0% 25%,
+        color-mix(in srgb, var(--primary-color) 65%, #000) 0% 50%
+      )
+      0 0 / 4.5rem 2.5rem;
   opacity: 0.65;
   transform: skewX(-27deg);
   content: "";

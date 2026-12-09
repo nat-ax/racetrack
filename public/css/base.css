@@ -8,8 +8,8 @@
 
   --text-color: #f3f3f3;
   --text-muted-color: #bcbcbc;
-  --primary-color: #b72c38;
-  --accent-color: #ed6d78;
+  --primary-color: #2563eb;
+  --accent-color: #60a5fa;
   --secondary-color: var(--text-muted-color);
 
   --safe-color: #15803d;
@@ -17,7 +17,7 @@
   --danger-color: #dc2626;
   --finish-color: #f3f3f3;
 
-  --error-color: var(--danger-color);
+  --error-color: #f87171;
 }
 
 @font-face {
@@ -91,10 +91,10 @@ h1 {
   z-index: -1;
   inset: 0 0 0 32%;
   background:
-    linear-gradient(to top, var(--bg-color), transparent 42%),
-    linear-gradient(to right, var(--bg-color), transparent 42%),
-    linear-gradient(rgb(0 0 0 / 22%), rgb(0 0 0 / 22%)),
+    linear-gradient(to top, var(--bg-color) 2%, transparent 28%),
+    linear-gradient(rgb(0 0 0 / 45%), rgb(0 0 0 / 45%)),
     url("/images/base.jpeg") center 44% / cover no-repeat;
+  mask-image: linear-gradient(to right, transparent 2%, black 22%);
   content: "";
 }
 

@@ -81,7 +81,7 @@
   padding: 0.55rem 0.85rem;
   border: 1px solid var(--error-color);
   background-color: var(--surface-raised-color);
-  color: var(--accent-color);
+  color: var(--error-color);
   font-size: 0.9rem;
   font-weight: 600;
 }
