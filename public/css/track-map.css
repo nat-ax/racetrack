@@ -1,10 +1,8 @@
 .track-map {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  width: 94%;
   height: var(--page-content-height);
-  margin: 0 auto;
-  padding-block: clamp(0.5rem, 2dvh, 1.5rem);
+  padding: clamp(0.75rem, 2dvh, 1.5rem) var(--banner-gutter);
   font-family: system-ui, sans-serif;
 }
 
@@ -13,8 +11,9 @@
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: clamp(0.5rem, 1.5vw, 1rem);
+  padding: clamp(0.65rem, 1.5vw, 1rem) clamp(1rem, 2vw, 1.5rem);
   border: 1px solid var(--border-color);
+  border-inline-start: 0.25rem solid var(--primary-color);
   background-color: var(--surface-raised-color);
 }
 
@@ -62,7 +61,6 @@
 
 @media (orientation: portrait) {
   .track-map {
-    width: 96%;
     height: auto;
   }
 

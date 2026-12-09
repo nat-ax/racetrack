@@ -29,11 +29,6 @@
   letter-spacing: 0.1em;
 }
 
-#connection-status {
-  color: var(--danger-color);
-  font-size: clamp(1rem, 2vw, 2rem);
-}
-
 #race-name {
   font-size: clamp(1.5rem, 5vmin, 4rem);
   font-weight: 600;
