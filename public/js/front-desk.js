@@ -9,6 +9,7 @@ const driverForm = document.getElementById("add-driver-form");
 const driverNameInput = document.getElementById("driver-name");
 const addCarSelect = document.getElementById("add-driver-car");
 const driverError = document.getElementById("driver-error");
+const sessionFull = document.getElementById("session-full");
 
 let selectedSession = null;
 let driverEditor = null;
@@ -163,6 +164,7 @@ function renderSessions(sessions) {
     driverList.replaceChildren();
     driversHeading.textContent = "No upcoming sessions";
     driverForm.hidden = true;
+    sessionFull.hidden = true;
     return;
   }
 
@@ -211,7 +213,9 @@ function renderDrivers(session) {
   } else {
     driverList.replaceChildren(...rows);
   }
-  driverForm.hidden = false;
+  const isFull = availableCars.length === 0;
+  driverForm.hidden = isFull;
+  sessionFull.hidden = !isFull;
 }
 
 function createCarNumber(carNumber) {

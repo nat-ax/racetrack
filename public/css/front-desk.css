@@ -144,7 +144,7 @@
   overflow-wrap: anywhere;
 }
 
-.fd-session-panel:has(#add-driver-form[hidden]) h3 {
+.fd-session-panel:has(#add-driver-form[hidden]):has(#session-full[hidden]) h3 {
   margin-bottom: 0;
 }
 
@@ -206,16 +206,22 @@
   gap: 0.4rem;
 }
 
-.fd-session-panel:has(#add-driver-form[hidden])
+.fd-session-panel:has(#add-driver-form[hidden]):has(#session-full[hidden])
   :is(#driver-list-heading, #driver-list, .fd-empty),
 #driver-list:not(:empty) + .fd-empty {
   display: none;
 }
 
-#add-driver-form {
+#add-driver-form,
+.fd-full {
   margin-top: 1rem;
   padding-top: 1rem;
   border-top: 1px solid var(--border-color);
+}
+
+.fd-full {
+  color: var(--text-muted-color);
+  font-weight: 600;
 }
 
 .fd-driver-fields,
