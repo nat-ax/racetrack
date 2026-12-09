@@ -59,3 +59,9 @@
 - **Asked** — Add a simple favicon.
 - **Kept** — Favicon `<link>` tag in `views/layouts/base.html`.
 - **Changed or rejected** — Rejected the generated SVG favicon and replaced it with a custom one.
+
+## 11. Add README
+
+- **Asked** — Add setup and features description, user guide. Prompted generating Beachside Racetrack images. Refactor text.
+- **Kept** — The description and user guide. Kept one generated image image.
+- **Changed or rejected** — Refactored the descriptions. Rejected few images.
