@@ -47,3 +47,9 @@
 - **Asked** — Add file reading and writing, startup writability check, and JSDocs.
 - **Kept** — File reading and writing, writability check and JSDocs.
 - **Changed or rejected** — Refactored error handling. Rejected blocking live race actions when a backup write fails.
+
+## 9. Add favicon
+
+- **Asked** — Add a simple favicon.
+- **Kept** — Favicon `<link>` tag in `views/layouts/base.html`.
+- **Changed or rejected** — Rejected the generated SVG favicon and replaced it with a custom one.
