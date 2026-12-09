@@ -61,8 +61,8 @@ function bindDriverForm(form, eventName, getTarget, onSaved) {
       input.focus();
       return;
     }
-    if ([...name].length > 50) {
-      error.textContent = "Driver name must be 50 characters or fewer.";
+    if ([...name].length > 20) {
+      error.textContent = "Driver name must be 20 characters or fewer.";
       input.focus();
       return;
     }
