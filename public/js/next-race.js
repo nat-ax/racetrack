@@ -7,7 +7,7 @@ const tableBody = document.getElementById("next-race-body");
 const paddockMessage = document.getElementById("paddock-message");
 const connectionStatus = document.getElementById("connection-status");
 
-renderNextRace(null);
+renderNextRace(null, "Loading next race…");
 
 socket.on("race:state", (state) => {
   console.log("Received state:", state);
@@ -25,12 +25,12 @@ socket.on("connect_error", handleConnectionLoss);
 function handleConnectionLoss() {
   connectionStatus.hidden = false;
   paddockMessage.hidden = true;
-  renderNextRace(null);
+  renderNextRace(null, "Loading next race…");
 }
 
-function renderNextRace(session) {
+function renderNextRace(session, emptyLabel = "No upcoming races") {
   tableBody.replaceChildren();
-  sessionName.textContent = session ? session.name : "—";
+  sessionName.textContent = session ? session.name : emptyLabel;
 
   const drivers = session?.drivers ?? [];
 
