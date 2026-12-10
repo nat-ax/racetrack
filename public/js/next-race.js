@@ -10,8 +10,6 @@ const connectionStatus = document.getElementById("connection-status");
 renderNextRace(null, "Loading next race…");
 
 socket.on("race:state", (state) => {
-  console.log("Received state:", state);
-
   renderNextRace(state.nextSession);
   paddockMessage.hidden =
     state.phase !== "idle" ||

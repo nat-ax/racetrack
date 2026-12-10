@@ -43,11 +43,6 @@ export function registerLapTrackerHandlers(namespace) {
         }
       }
 
-      console.log(`Car ${carNumber}:`, {
-        currentLap: car.currentLap,
-        lapTimeMs,
-        fastestLapMs: car.fastestLapMs,
-      });
       syncScreens();
       reply?.({
         carNumber,
