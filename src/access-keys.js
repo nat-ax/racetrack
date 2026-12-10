@@ -3,7 +3,7 @@ import { staffInterfaces } from "./interfaces.js";
 const requiredKeys = staffInterfaces.map(({ keyName }) => keyName);
 
 /**
- * Checks that required access keys are defined as enviroment variables and has a distinct values.
+ * Checks that required access keys are defined as environment variables and have distinct values.
  * @returns {string | null} An error message, or null when all keys are valid.
  */
 export function validateAccessKeys(env) {

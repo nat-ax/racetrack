@@ -1,3 +1,4 @@
+import { dirname } from "node:path";
 import {
   accessSync,
   constants,
@@ -6,7 +7,6 @@ import {
   renameSync,
   writeFileSync,
 } from "node:fs";
-import { dirname } from "node:path";
 
 import { logError } from "./logger.js";
 
