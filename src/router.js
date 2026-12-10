@@ -1,12 +1,12 @@
 import express from "express";
 
-import { enabledStaffInterfaces, publicInterfaces } from "./interfaces.js";
+import { staffInterfaces, publicInterfaces } from "./interfaces.js";
 
 const pageRouter = express.Router();
 
 const pageGroups = [
   { title: "Public Displays", pages: publicInterfaces },
-  { title: "Staff Pages", pages: enabledStaffInterfaces },
+  { title: "Staff Pages", pages: staffInterfaces },
 ];
 
 pageRouter.get("/", (_req, res) => {
@@ -17,7 +17,7 @@ pageRouter.get("/", (_req, res) => {
   });
 });
 
-for (const { endpoint, title, view, css, script } of enabledStaffInterfaces) {
+for (const { endpoint, title, view, css, script } of staffInterfaces) {
   pageRouter.get(endpoint, (_req, res) => {
     res.render(view, {
       title,
