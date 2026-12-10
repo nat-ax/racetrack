@@ -14,7 +14,7 @@ Authors: [Natalia Kim](https://github.com/nattikim), [Fatih Karaca](https://gith
 - [Extra Features Implemented](#extra-features-implemented)
 - [AI Addition: Animated Track Map (`/track-map`)](#ai-addition-animated-track-map-track-map)
 - [AI Logs & Contributing](#ai-logs--contributing)
-- [Demo & Venue Preview](#demo--venue-preview)
+- [Live Demo](#live-demo)
 
 ## Tech Stack
 
@@ -161,8 +161,7 @@ Where the specification left behavior open, we made the following choices:
 - **Next Race paddock call:** `/next-race` always displays the first upcoming session in the queue, and shows the paddock call banner only when the track is `idle` and that session has at least one driver.
 - **Race Countdown when idle or finished:** Displays `"No active race"` with the timer hidden while `idle`, and displays `00:00` while `finished` until **End Session**.
 - **Fail-safe flag on disconnect:** `/race-flags` defaults to `Danger` (red) before racing, after **End Session**, and automatically falls back to `Danger` if its WebSocket connection drops.
-- **Unsupported routes (404):** Unmatched `GET`/`HEAD` requests return HTTP `404` and render the homepage with a `Page not found: <path>` banner linking to all supported screens.
-- **Clock-skew-resistant timers:** Countdown clients combine server timestamps with local so timers stay accurate even if a browser's clock differs from the server.
+- **Clock-skew-resistant timers:** Countdown clients combine server timestamps with local time so timers stay accurate even if a browser's clock differs from the server.
 - **WebSocket-only transport:** Socket.IO uses `transports: ["websocket"]` directly without HTTP polling.
 
 ## Extra Features Implemented
@@ -184,6 +183,14 @@ PERSIST=1 npm start
 
 When adding or editing a driver on `/front-desk`, the receptionist can pick any unused car (`1`–`8`) in that session or leave **Auto-assign** (assigning the lowest available car number). Both browser and server share the same car-availability logic in `public/js/car-numbers.js`.
 
+### Additional Improvements
+
+- **Connection-loss notices:** When the connection to the server drops, affected screens show a status message. Public displays attempt to reconnect automatically, while staff pages lock and prompt users to enter their access key again.
+- **Front Desk form safeguards:** Driver forms prevent double-clicks from submitting the same draft twice, and preserve newer edits if an older server reply arrives late.
+- **Lap-line feedback:** The observer sees the latest confirmed crossing, current lap, and fastest time. Unconfirmed or rejected crossings show per-car warnings so a later tap does not hide an earlier warning.
+- **Helpful 404 page:** Unknown `GET`/`HEAD` URLs return HTTP `404 Not Found` and render the homepage with links to all supported screens.
+- **Grouped homepage navigation:** `/` groups links under **Public Displays** and **Staff Pages**, making it easier to open the right interface.
+
 ## AI Addition: Animated Track Map (`/track-map`)
 
 - **What it is:** A standalone public SVG circuit display driven by the server's public `race:state` events and the shared fastest-lap ranking (`public/js/time.js`). Before a race starts it shows the empty circuit; on **Start Race**, registered cars launch off the grid and spread around the track with simulated positions between crossings; every recorded crossing on `/lap-line-tracker` animates and highlights that car (including under the **Finish** flag); on **End Session**, cars with timed laps line up in final leaderboard order (and any unranked cars are listed, or `"No timed laps"` is shown if none were timed) until the next race begins.
@@ -195,7 +202,7 @@ When adding or editing a driver on `/front-desk`, the receptionist can pick any 
 
 - Contributor AI logs are maintained under [`ai-logs/`](ai-logs/): [`NAT.md`](ai-logs/NAT.md), [`WEI.md`](ai-logs/WEI.md), and [`FATIH.md`](ai-logs/FATIH.md).
 
-## Demo & Venue Preview
+## Live Demo
 
 Live demo: [https://racetrack.nat.ax/](https://racetrack.nat.ax/)
 
