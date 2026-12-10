@@ -7,7 +7,6 @@
   grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
   gap: clamp(1.5rem, 3vw, 3.5rem);
   padding: clamp(1.5rem, 3vw, 3.5rem) var(--banner-gutter);
-  border-top: 1px solid var(--border-color);
 }
 
 .fd-section-heading {
@@ -87,7 +86,11 @@
   inset: 0 -2rem;
   background:
     linear-gradient(to right, transparent 30%, #121214 94%),
-    repeating-conic-gradient(#19191b 0% 25%, #9f1226 0% 50%) 0 0 / 4.5rem 2.5rem;
+    repeating-conic-gradient(
+        #19191b 0% 25%,
+        color-mix(in srgb, var(--primary-color) 80%, #000) 0% 50%
+      )
+      0 0 / 4.5rem 2.5rem;
   transform: skewX(-27deg);
   content: "";
 }
@@ -215,6 +218,11 @@
   border-top: 1px solid var(--border-color);
 }
 
+.fd-full {
+  color: var(--text-muted-color);
+  font-weight: 600;
+}
+
 .fd-driver-fields,
 .fd-driver-edit {
   display: flex;
@@ -266,7 +274,7 @@
 
 #driver-error,
 .fd-driver-edit-error {
-  color: var(--accent-color);
+  color: var(--error-color);
   overflow-wrap: anywhere;
 }
 
@@ -283,10 +291,6 @@
 }
 
 @media (max-width: 48rem) {
-  #app:has(.front-desk) {
-    --banner-height: max(6.75rem, 21vw);
-  }
-
   .fd-columns {
     grid-template-columns: minmax(0, 1fr);
   }

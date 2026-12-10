@@ -1,57 +1,43 @@
 .next-race {
-  width: 90%;
-  margin: 0 auto;
-  padding: 2rem 0;
+  display: flex;
+  flex-direction: column;
+  height: var(--page-content-height);
+  padding: clamp(0.75rem, 2dvh, 1.5rem) var(--banner-gutter);
   color: var(--text-color);
   font-family: system-ui, sans-serif;
 }
 
-.next-race-header {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-}
-
-.session-info {
-  margin: 1rem 0;
-  padding: 1rem;
-  background-color: var(--surface-color);
-  border: 1px solid var(--border-color);
-}
-
-.session-info h2 {
-  font-size: 1rem;
-  color: var(--text-muted-color);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-#session-name {
-  font-size: 3rem;
-  font-weight: 700;
-}
-
 #paddock-message {
-  margin: 1rem 0;
-  padding: 1rem;
+  margin-bottom: clamp(0.75rem, 2dvh, 1.5rem);
+  padding: clamp(0.65rem, 1.4dvh, 1.15rem);
   background-color: var(--hazard-color);
   color: var(--bg-color);
-  font-size: 1.5rem;
+  font-size: clamp(1.25rem, min(3vw, 3.8dvh), 2.5rem);
   font-weight: 700;
   text-align: center;
 }
 
+.next-race-drivers {
+  flex: 1;
+  min-height: 0;
+}
+
 .next-race-drivers table {
   width: 100%;
+  height: 100%;
   border-collapse: collapse;
-  font-size: 1.5rem;
+  font-size: clamp(1.1rem, min(2.4vw, 3.2dvh), 2.15rem);
   background-color: var(--surface-color);
   border: 1px solid var(--border-color);
 }
 
+.next-race-drivers thead {
+  height: 1px;
+}
+
 .next-race-drivers th,
 .next-race-drivers td {
-  padding: 1rem;
+  padding: clamp(0.4rem, 1dvh, 0.9rem) clamp(0.5rem, 1.2vw, 1rem);
   text-align: left;
   border-bottom: 1px solid var(--border-color);
 }
@@ -60,6 +46,12 @@
   background-color: var(--surface-raised-color);
   color: var(--text-muted-color);
   text-transform: uppercase;
+  font-size: 0.85em;
+  letter-spacing: 0.04em;
+}
+
+.next-race-drivers tbody tr {
+  height: 12.5%;
 }
 
 .next-race-drivers td:first-child {
@@ -72,40 +64,16 @@
   overflow-wrap: anywhere;
 }
 
-#fullscreen-button {
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--primary-color);
-  background-color: var(--primary-color);
-  color: var(--text-color);
-  font-family: inherit;
-  font-size: 1rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-#connection-status {
-  margin: 1rem 0;
-  padding: 0.75rem;
-  border: 1px solid var(--hazard-color);
-  background-color: var(--surface-color);
-  color: var(--hazard-color);
-  font-weight: 600;
-  text-align: center;
+.next-race-drivers tr.is-empty td {
+  color: var(--text-muted-color);
+  font-weight: 400;
+  opacity: 0.45;
 }
 
 @media (max-width: 600px) {
   .next-race {
-    width: 96%;
-    padding: 0.75rem 0;
-  }
-
-  #session-name {
-    font-size: 2rem;
-  }
-
-  #paddock-message {
-    font-size: 1rem;
+    height: auto;
+    min-height: var(--page-content-height);
   }
 
   .next-race-drivers table {
@@ -114,10 +82,6 @@
 
   .next-race-drivers th,
   .next-race-drivers td {
-    padding: 0.75rem;
-  }
-
-  #fullscreen-button {
-    font-size: 0.8rem;
+    padding: 0.65rem 0.75rem;
   }
 }

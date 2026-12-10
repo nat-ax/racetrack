@@ -60,7 +60,13 @@
 - **Kept** — Favicon `<link>` tag in `views/layouts/base.html`.
 - **Changed or rejected** — Rejected the generated SVG favicon and replaced it with a custom one.
 
-## 13. Add logger
+## 11. Improve UI/UX and refactor html, css.
+
+- **Asked** — There were a lot of reperitive elements, I asked to cleanup some leftovers after I created unified elements. Also asked to update some layouts.
+- **Kept** — Most of edits.
+- **Changed or rejected** — Some parts needed manual refactoring or improvments.
+
+## 12. Add logger
 
 - **Asked** — Add timestamp and JSDocs.
 - **Kept** — All.

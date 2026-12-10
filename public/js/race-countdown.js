@@ -1,17 +1,9 @@
 import { socket } from "./public-socket.js";
 import { renderTimer, stopTimer } from "./time.js";
 const raceName = document.getElementById("race-name");
-const fullscreenButton = document.getElementById("fullscreen-button");
 const raceTimer = document.getElementById("race-timer");
 const connectionStatus = document.getElementById("connection-status");
 const timerLabel = document.getElementById("timer-label");
-fullscreenButton.addEventListener("click", async () => {
-  if (!document.fullscreenElement) {
-    await document.documentElement.requestFullscreen();
-  } else {
-    await document.exitFullscreen();
-  }
-});
 
 socket.on("race:state", (state) => {
   const hasActiveRace = state.activeSession !== null;
