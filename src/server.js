@@ -6,6 +6,7 @@ import { validateAccessKeys } from "./access-keys.js";
 import { logError, logSuccess } from "./logger.js";
 import { wireSockets } from "./sockets.js";
 import { loadState } from "./state.js";
+import { httpLimiter } from "./rate-limit.js";
 import pageRouter from "./router.js";
 
 const accessKeysError = validateAccessKeys(process.env);
@@ -18,6 +19,7 @@ const app = express();
 app.engine("html", engine({ extname: ".html", defaultLayout: "base" }));
 app.set("view engine", "html");
 app.use(express.static("public"));
+app.use(httpLimiter);
 app.use(pageRouter);
 
 const server = createServer(app);
