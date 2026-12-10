@@ -1,8 +1,11 @@
 import { staffInterfaces } from "./interfaces.js";
 
 const requiredKeys = staffInterfaces.map(({ keyName }) => keyName);
-const validPhases = new Set(["idle", "racing", "finished"]);
-const validModes = new Set(["Safe", "Hazard", "Danger", "Finish"]);
+const validModesByPhase = {
+  idle: new Set(["Danger"]),
+  racing: new Set(["Safe", "Hazard", "Danger"]),
+  finished: new Set(["Finish"]),
+};
 
 /**
  * Checks that required access keys are defined as environment variables and have distinct values.
@@ -98,6 +101,48 @@ function validateSession(session, nextSessionId, nextDriverId, seenSessionIds) {
   }
 }
 
+function validateLapState(lapEntries, activeSession) {
+  const seenCars = new Set();
+
+  for (const entry of lapEntries) {
+    if (!Array.isArray(entry) || entry.length !== 2) {
+      throw new Error("Saved lap state entry is invalid.");
+    }
+    const [carNumber, car] = entry;
+    if (
+      !Number.isInteger(carNumber) ||
+      carNumber < 1 ||
+      carNumber > 8 ||
+      seenCars.has(carNumber) ||
+      !isPlainObject(car) ||
+      typeof car.driverName !== "string" ||
+      car.driverName.trim() === "" ||
+      !Array.isArray(car.crossings) ||
+      !car.crossings.every(Number.isFinite) ||
+      !Number.isSafeInteger(car.currentLap) ||
+      car.currentLap < 0 ||
+      (car.fastestLapMs !== null &&
+        (!Number.isFinite(car.fastestLapMs) || car.fastestLapMs < 0))
+    ) {
+      throw new Error("Saved lap record is invalid.");
+    }
+    seenCars.add(carNumber);
+  }
+
+  if (activeSession) {
+    if (seenCars.size !== activeSession.drivers.length) {
+      throw new Error("Saved lap records do not match active session drivers.");
+    }
+    for (const driver of activeSession.drivers) {
+      if (!seenCars.has(driver.carNumber)) {
+        throw new Error(
+          `Saved lap record is missing for car ${driver.carNumber}.`,
+        );
+      }
+    }
+  }
+}
+
 /**
  * Validates parsed state loaded from disk before restoring it into memory.
  * @param {unknown} saved - Parsed JSON value from the persistence file.
@@ -114,7 +159,10 @@ export function validateState(saved) {
   }
 
   const { phase, mode, activeSession, prevSession, endsAt } = saved.race;
-  if (!validPhases.has(phase) || !validModes.has(mode)) {
+  if (
+    !Object.hasOwn(validModesByPhase, phase) ||
+    !validModesByPhase[phase].has(mode)
+  ) {
     throw new Error("Saved race phase or mode is invalid.");
   }
   if (phase === "racing" ? !Number.isFinite(endsAt) : endsAt !== null) {
@@ -142,4 +190,6 @@ export function validateState(saved) {
   for (const session of sessions) {
     validateSession(session, nextSessionId, nextDriverId, seenSessionIds);
   }
+
+  validateLapState(saved.lapStateByCar, activeSession);
 }

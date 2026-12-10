@@ -80,6 +80,6 @@
 
 ## 14. Validate persisted race state
 
-- **Asked** — Refactor error messages. Add JSDoc.
+- **Asked** — Add lap validator. Refactor error messages. Add JSDoc.
 - **Kept** — All.
 - **Changed or rejected** — Nothing.
