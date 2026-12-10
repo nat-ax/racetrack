@@ -2,7 +2,6 @@
   <header>
     <h1 id="track-map-title">Track Map</h1>
     <p id="track-map-status" role="status">Waiting for race state…</p>
-    <button type="button" id="fullscreen-button">Fullscreen</button>
   </header>
   <div id="track-map-diagram" class="track-map-diagram">
     <svg viewBox="0 0 640 260" role="img">
@@ -44,7 +43,12 @@
         height="46"
         fill="url(#track-map-checks)"
       />
-      <path d="M420 228v10h12" fill="none" stroke="#ed6d78" stroke-width="2" />
+      <path
+        d="M420 228v10h12"
+        fill="none"
+        stroke="var(--accent-color)"
+        stroke-width="2"
+      />
       <text x="439" y="244" class="track-map-line-label">Lap line</text>
       <path
         d="M468 221h24l-5 -4m5 4-5 4"

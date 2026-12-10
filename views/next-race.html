@@ -1,12 +1,11 @@
 <main class="next-race">
-  <header class="next-race-header">
-    <h1>Next Race</h1>
-    <button type="button" id="fullscreen-button">Fullscreen</button>
-  </header>
+  <h1>Next Race</h1>
 
-  <section class="session-info">
-    <h2>Upcoming session</h2>
-    <p id="session-name">Waiting for race data...</p>
+  <section class="status-bar session-info">
+    <div>
+      <h2>Upcoming session</h2>
+      <p id="session-name">Loading next race…</p>
+    </div>
   </section>
 
   <p id="connection-status" role="status" hidden>
@@ -19,7 +18,6 @@
     class="next-race-drivers"
     id="next-race-drivers"
     aria-label="Next race drivers"
-    hidden
   >
     <table>
       <thead>

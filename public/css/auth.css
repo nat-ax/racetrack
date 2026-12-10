@@ -1,27 +1,86 @@
 .auth:not([hidden]) {
   display: grid;
-  grid-template-columns: minmax(0, 24rem);
+  grid-template-columns: minmax(0, 26rem);
   place-content: center;
   gap: 1rem;
-  min-height: 100%;
-  padding: 1rem;
+  padding: 1.5rem var(--banner-gutter);
   color: var(--text-color);
   font-family: system-ui, sans-serif;
 }
 
 #auth-form {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.85rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--border-color);
+  background-color: var(--surface-color);
+}
+
+#auth-form label {
+  color: var(--text-muted-color);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 #auth-form input,
 #auth-form button {
-  padding: 0.5rem;
+  padding: 0.75rem 0.9rem;
   font: inherit;
+}
+
+#auth-form input {
+  border: 1px solid var(--border-color);
+  background-color: var(--surface-raised-color);
+  color: var(--text-color);
+}
+
+#auth-form input::placeholder {
+  color: var(--text-muted-color);
+}
+
+#auth-form input:focus-visible {
+  border-color: var(--accent-color);
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+#auth-form button {
+  margin-top: 0.25rem;
+  border: 1px solid var(--primary-color);
+  background-color: var(--primary-color);
+  color: var(--text-color);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+#auth-form button:hover:not(:disabled) {
+  border-color: var(--accent-color);
+}
+
+#auth-form button:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+}
+
+#auth-form :is(input, button):disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 #auth-status {
   min-height: 1.5em;
+  color: var(--text-muted-color);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+#auth-status[data-state="error"] {
+  color: var(--error-color);
 }
 
 #staff-screen:not([hidden]) {

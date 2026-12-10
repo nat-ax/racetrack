@@ -37,6 +37,7 @@ for (const { endpoint, title, view, css, script } of publicInterfaces) {
       endpoint,
       css,
       script,
+      isPublic: true,
     });
   });
 }

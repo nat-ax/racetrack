@@ -14,10 +14,10 @@ export function registerFrontDeskHandlers(namespace) {
         const name =
           typeof request?.name === "string" ? request.name.trim() : "";
         const result =
-          [...name].length > 50
+          [...name].length > 20
             ? {
                 ok: false,
-                error: "Driver name must be 50 characters or fewer.",
+                error: "Driver name must be 20 characters or fewer.",
               }
             : saveDriver(request, name);
         if (result.ok) {

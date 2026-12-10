@@ -1,6 +1,5 @@
 .lap-line-tracker {
   padding: clamp(1rem, 3vw, 3.5rem) var(--banner-gutter);
-  border-top: 1px solid var(--border-color);
   font-family: system-ui, sans-serif;
 }
 
@@ -98,7 +97,11 @@
   inset: 0 -2rem 0 30%;
   background:
     linear-gradient(to right, #19191b, transparent 80%),
-    repeating-conic-gradient(#19191b 0% 25%, #7e1725 0% 50%) 0 0 / 4.5rem 2.5rem;
+    repeating-conic-gradient(
+        #19191b 0% 25%,
+        color-mix(in srgb, var(--primary-color) 65%, #000) 0% 50%
+      )
+      0 0 / 4.5rem 2.5rem;
   opacity: 0.65;
   transform: skewX(-27deg);
   content: "";
@@ -115,12 +118,6 @@
 #car-buttons button:focus-visible {
   outline: 2px solid var(--accent-color);
   outline-offset: -3px;
-}
-
-@media (max-width: 48rem) {
-  #app:has(.lap-line-tracker) {
-    --banner-height: max(6.75rem, 21vw);
-  }
 }
 
 @media (max-width: 42rem), (orientation: portrait) {
