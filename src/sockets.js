@@ -6,7 +6,11 @@ import { registerFrontDeskHandlers } from "./handlers/front-desk.js";
 import { registerRaceControlHandlers } from "./handlers/race-control.js";
 import { registerLapTrackerHandlers } from "./handlers/lap-tracker.js";
 import { getPublicState, getState, saveState } from "./state.js";
-
+import {
+  isAuthRateLimited,
+  recordFailedAuth,
+  getAuthRetryAfter,
+} from "./rate-limit.js";
 let io;
 
 /**
@@ -29,6 +33,7 @@ export function wireSockets(server) {
 /**
  * Registers a staff namespace and checks its access key during the handshake.
  * Incorrect keys are rejected after 500 ms.
+ * Further attempts are rejected immediately until the rate limit expires.(10 failed attempts per minute)
  * @param {string} endpoint - The path of the staff namespace.
  * @param {string} keyName - The name of the environment variable holding the staff key.
  */
@@ -36,12 +41,24 @@ function registerStaffConnection(endpoint, keyName) {
   const namespace = io.of(endpoint);
 
   namespace.use((socket, next) => {
+    const ip = socket.handshake.address;
     const key = socket.handshake.auth?.key;
+
+    if (isAuthRateLimited(ip, endpoint)) {
+      const error = new Error("Too many authentication attempts.");
+
+      error.data = {
+        retryAfterMs: getAuthRetryAfter(ip, endpoint),
+      };
+      next(error);
+      return;
+    }
 
     if (typeof key === "string" && key === process.env[keyName]) {
       next();
       return;
     }
+    recordFailedAuth(ip, endpoint);
 
     setTimeout(() => {
       next(new Error("Incorrect access key. Try again."));
