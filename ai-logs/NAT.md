@@ -77,3 +77,9 @@
 - **Asked** — Add setup and features description, user guide. Prompted generating Beachside Racetrack images. Refactor text.
 - **Kept** — The description and user guide. Kept one generated image image.
 - **Changed or rejected** — Refactored the descriptions. Rejected few images.
+
+## 14. Add renderTimer guard and Refactor
+
+- **Asked** — Fix typos.
+- **Kept** — All.
+- **Changed or rejected** — Nothing.
