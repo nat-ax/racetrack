@@ -9,6 +9,7 @@ import {
 import { dirname } from "node:path";
 
 import { logError } from "./logger.js";
+import { validateState } from "./validators.js";
 
 const stateFile = ".racetrack/state.json";
 const persistEnabled = process.env.PERSIST === "1";
@@ -66,52 +67,47 @@ export const newId = {
 
 /**
  * Loads previously saved state when PERSIST=1 and a state file exists.
+ * @returns {string | null} An error message, or null when startup can proceed.
  */
 export function loadState() {
-  if (!persistEnabled) return;
+  if (!persistEnabled) return null;
 
   const stateDir = dirname(stateFile);
   try {
     mkdirSync(stateDir, { recursive: true });
     accessSync(stateDir, constants.W_OK);
   } catch (error) {
-    throw new Error(`State directory is not writable: ${stateDir}`, {
-      cause: error,
-    });
+    return `State directory is not writable: ${stateDir} (${error.message})`;
   }
 
   let raw;
   try {
     raw = readFileSync(stateFile, "utf8");
   } catch (error) {
-    if (error.code === "ENOENT") return;
-    throw error;
+    if (error.code === "ENOENT") return null;
+    return `Failed to read state file: ${stateFile} (${error.message})`;
   }
-
-  if (!raw.trim()) return;
 
   let saved;
   let laps;
 
   try {
     saved = JSON.parse(raw);
-
-    if (
-      !saved?.race ||
-      !Array.isArray(saved.upcomingSessions) ||
-      !Array.isArray(saved.lapStateByCar) ||
-      !saved.newId
-    ) {
-      throw new Error("Missing or invalid race state fields.");
-    }
-
+    validateState(saved);
     laps = new Map(saved.lapStateByCar);
   } catch (error) {
-    throw new Error(`Invalid state file: ${stateFile}`, { cause: error });
+    return `Invalid state file: ${stateFile} (${error.message})`;
   }
 
-  Object.assign(race, saved.race);
-  Object.assign(newId, saved.newId);
+  Object.assign(race, {
+    phase: saved.race.phase,
+    mode: saved.race.mode,
+    activeSession: saved.race.activeSession,
+    prevSession: saved.race.prevSession,
+    endsAt: saved.race.endsAt,
+  });
+  newId.session = saved.newId.session;
+  newId.driver = saved.newId.driver;
   upcomingSessions.splice(
     0,
     upcomingSessions.length,
@@ -128,6 +124,8 @@ export function loadState() {
     race.endsAt = null;
     saveState();
   }
+
+  return null;
 }
 
 /**
