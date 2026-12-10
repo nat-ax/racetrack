@@ -18,6 +18,7 @@ authForm.addEventListener("submit", (event) => {
 
   submitButton.disabled = true;
   authInput.disabled = true;
+  delete authStatus.dataset.state;
   authStatus.textContent = "Checking access key…";
   staffSocket.auth = { key: authInput.value };
   staffSocket.connect();
@@ -26,6 +27,7 @@ authForm.addEventListener("submit", (event) => {
 staffSocket.on("connect", () => {
   staffSocket.auth = {};
   authForm.reset();
+  delete authStatus.dataset.state;
   authStatus.textContent = "";
   submitButton.disabled = false;
   authInput.disabled = false;
@@ -38,6 +40,7 @@ staffSocket.on("connect_error", (error) => {
   authForm.reset();
   submitButton.disabled = false;
   authInput.disabled = false;
+  authStatus.dataset.state = "error";
   authStatus.textContent =
     error.message === "websocket error"
       ? "Unable to reach the server. Try again."
@@ -50,6 +53,7 @@ staffSocket.on("disconnect", () => {
   authView.hidden = false;
   submitButton.disabled = false;
   authInput.disabled = false;
+  authStatus.dataset.state = "error";
   authStatus.textContent = "Disconnected. Enter your key to reconnect.";
   authInput.focus();
 });

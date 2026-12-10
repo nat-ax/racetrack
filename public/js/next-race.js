@@ -1,19 +1,13 @@
 import { socket } from "./public-socket.js";
 
-const fullscreenButton = document.getElementById("fullscreen-button");
+const maxRows = 8;
+
 const sessionName = document.getElementById("session-name");
 const tableBody = document.getElementById("next-race-body");
 const paddockMessage = document.getElementById("paddock-message");
 const connectionStatus = document.getElementById("connection-status");
-const driversSection = document.getElementById("next-race-drivers");
 
-fullscreenButton.addEventListener("click", async () => {
-  if (!document.fullscreenElement) {
-    await document.documentElement.requestFullscreen();
-  } else {
-    await document.exitFullscreen();
-  }
-});
+renderNextRace(null, "Loading next race…");
 
 socket.on("race:state", (state) => {
   console.log("Received state:", state);
@@ -31,30 +25,30 @@ socket.on("connect_error", handleConnectionLoss);
 function handleConnectionLoss() {
   connectionStatus.hidden = false;
   paddockMessage.hidden = true;
+  renderNextRace(null, "Loading next race…");
 }
 
-function renderNextRace(session) {
+function renderNextRace(session, emptyLabel = "No upcoming races") {
   tableBody.replaceChildren();
-  driversSection.hidden = !session || session.drivers.length === 0;
+  sessionName.textContent = session ? session.name : emptyLabel;
 
-  if (!session) {
-    sessionName.textContent = "No upcoming races";
-    return;
-  }
+  const drivers = session?.drivers ?? [];
 
-  sessionName.textContent = session.name;
-
-  session.drivers.forEach((driver) => {
+  for (let index = 0; index < maxRows; index++) {
+    const driver = drivers[index];
     const row = document.createElement("tr");
+    const values = driver ? [driver.carNumber, driver.name] : ["", ""];
 
-    const values = [driver.carNumber, driver.name];
+    if (!driver) {
+      row.className = "is-empty";
+    }
 
-    values.forEach((value) => {
+    for (const value of values) {
       const cell = document.createElement("td");
       cell.textContent = value;
       row.appendChild(cell);
-    });
+    }
 
     tableBody.appendChild(row);
-  });
+  }
 }
