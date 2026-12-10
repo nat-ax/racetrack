@@ -65,3 +65,9 @@
 - **Asked** — There were a lot of reperitive elements, I asked to cleanup some leftovers after I created unified elements. Also asked to update some layouts.
 - **Kept** — Most of edits.
 - **Changed or rejected** — Some parts needed manual refactoring or improvments.
+
+## 12. Add logger
+
+- **Asked** — Add timestamp and JSDocs.
+- **Kept** — All.
+- **Changed or rejected** — Refactored timestamp.
