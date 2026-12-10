@@ -13,7 +13,6 @@ pageRouter.get("/", (_req, res) => {
   res.render("index", {
     title: "Homepage",
     css: "/css/index.css",
-    script: "/js/index.js",
     pageGroups,
   });
 });
@@ -46,7 +45,6 @@ pageRouter.get("/{*path}", (req, res) => {
   res.status(404).render("index", {
     title: "Page Not Found",
     css: "/css/index.css",
-    script: "/js/index.js",
     pageGroups,
     notFoundPath: req.path,
   });
