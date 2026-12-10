@@ -1,6 +1,7 @@
 import { Server } from "socket.io";
 
 import { enabledStaffInterfaces } from "./interfaces.js";
+import { log } from "./logger.js";
 import { registerFrontDeskHandlers } from "./handlers/front-desk.js";
 import { registerRaceControlHandlers } from "./handlers/race-control.js";
 import { registerLapTrackerHandlers } from "./handlers/lap-tracker.js";
@@ -16,8 +17,7 @@ export function wireSockets(server) {
   io = new Server(server, { transports: ["websocket"] });
 
   io.on("connection", (socket) => {
-    console.log("Client connected:", socket.id);
-    socket.emit("server:ready", "Connected to the Racetrack server"); // TODO: remove with index.html
+    log("Guest connected:", socket.id);
     socket.emit("race:state", getPublicState());
   });
 
@@ -49,7 +49,7 @@ function registerStaffConnection(endpoint, keyName) {
   });
 
   namespace.on("connection", (socket) => {
-    console.log(`Staff connected (${endpoint}):`, socket.id);
+    log(`Staff authorized (${endpoint}):`, socket.id);
   });
 
   switch (namespace.name) {

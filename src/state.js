@@ -8,6 +8,8 @@ import {
 } from "node:fs";
 import { dirname } from "node:path";
 
+import { logError } from "./logger.js";
+
 const stateFile = ".racetrack/state.json";
 const persistEnabled = process.env.PERSIST === "1";
 
@@ -145,7 +147,7 @@ export function saveState() {
     writeFileSync(tempFile, data);
     renameSync(tempFile, stateFile);
   } catch (error) {
-    console.error(`Could not save race state to ${stateFile}`, error);
+    logError(`Failed to update the backup ${stateFile}`, error);
   }
 }
 
