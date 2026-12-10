@@ -59,3 +59,9 @@
 - **Asked** — Add a simple favicon.
 - **Kept** — Favicon `<link>` tag in `views/layouts/base.html`.
 - **Changed or rejected** — Rejected the generated SVG favicon and replaced it with a custom one.
+
+## 13. Add logger
+
+- **Asked** — Add timestamp and JSDocs.
+- **Kept** — All.
+- **Changed or rejected** — Refactored timestamp.
