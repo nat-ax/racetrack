@@ -25,43 +25,13 @@ export const race = {
   endsAt: null,
 };
 
-// TODO: remove before submit
-export const upcomingSessions = [
-  {
-    id: 1,
-    name: "Race 1",
-    drivers: [
-      { id: 1, name: "Natti", carNumber: 1 },
-      { id: 2, name: "Fatih", carNumber: 2 },
-      { id: 3, name: "Wei", carNumber: 3 },
-      { id: 4, name: "Michael Schumacher", carNumber: 4 },
-      { id: 5, name: "Lewis Hamilton", carNumber: 5 },
-      { id: 6, name: "Juan Manuel Fangio", carNumber: 6 },
-      { id: 7, name: "Ayrton Senna", carNumber: 7 },
-      { id: 8, name: "Jim Clark", carNumber: 8 },
-    ],
-  },
-  {
-    id: 2,
-    name: "Race 2",
-    drivers: [
-      { id: 1, name: "Kinuski", carNumber: 1 },
-      { id: 2, name: "Smetana", carNumber: 2 },
-    ],
-  },
-];
+export const upcomingSessions = [];
 
 export const lapStateByCar = new Map();
 
 export const newId = {
-  session: Math.max(0, ...upcomingSessions.map((session) => session.id)) + 1,
-  driver:
-    Math.max(
-      0,
-      ...upcomingSessions.flatMap((session) =>
-        session.drivers.map((driver) => driver.id),
-      ),
-    ) + 1,
+  session: 1,
+  driver: 1,
 };
 
 /**
