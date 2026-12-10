@@ -66,7 +66,13 @@
 - **Kept** — Most of edits.
 - **Changed or rejected** — Some parts needed manual refactoring or improvments.
 
-## 12. Add README
+## 12. Add logger
+
+- **Asked** — Add timestamp and JSDocs.
+- **Kept** — All.
+- **Changed or rejected** — Refactored timestamp.
+
+## 13. Add README
 
 - **Asked** — Add setup and features description, user guide. Prompted generating Beachside Racetrack images. Refactor text.
 - **Kept** — The description and user guide. Kept one generated image image.
