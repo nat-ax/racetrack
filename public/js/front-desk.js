@@ -11,10 +11,11 @@ const driverNameInput = document.getElementById("driver-name");
 const addCarSelect = document.getElementById("add-driver-car");
 const driverError = document.getElementById("driver-error");
 const sessionFull = document.getElementById("session-full");
-
+const sessionLimitStatus = document.getElementById("session-limit-status");
 let selectedSession = null;
 let driverEditor = null;
-
+let maxUpcomingSessions = null;
+let upcomingSessionCount = 0;
 addButton.addEventListener("click", () => {
   staffSocket.emit("sessions:create");
 });
@@ -25,13 +26,23 @@ const clearPendingAdd = bindDriverForm(
   () => (selectedSession ? { sessionId: selectedSession.id } : null),
   resetAddDriverForm,
 );
+staffSocket.on("sessions:limit", (limit) => {
+  maxUpcomingSessions = limit;
+  updateSessionCapacity();
+});
 
+staffSocket.on("sessions:error", (message) => {
+  sessionLimitStatus.textContent = message;
+  addButton.disabled = true;
+});
 staffSocket.on("sessions:upcoming", renderSessions);
 staffSocket.on("drivers:error", (message) => {
   driverError.textContent = message;
   driverNameInput.focus();
 });
 staffSocket.on("disconnect", () => {
+  maxUpcomingSessions = null;
+  updateSessionCapacity();
   clearPendingAdd();
   driverEditor?.clearPendingSave();
 });
@@ -130,6 +141,8 @@ function renderCarOptions(select, availableCars, currentCarNumber) {
 }
 
 function renderSessions(sessions) {
+  upcomingSessionCount = sessions.length;
+  updateSessionCapacity();
   sessionList.replaceChildren();
   for (const session of sessions) {
     const item = document.createElement("li");
@@ -314,4 +327,14 @@ function closeDriverEditor() {
       .querySelector(`[data-driver-id="${driverId}"] .fd-driver-actions button`)
       ?.focus();
   }
+}
+function updateSessionCapacity() {
+  const isFull =
+    maxUpcomingSessions !== null && upcomingSessionCount >= maxUpcomingSessions;
+
+  addButton.disabled = maxUpcomingSessions === null || isFull;
+
+  sessionLimitStatus.textContent = isFull
+    ? `Maximum of ${maxUpcomingSessions} upcoming sessions reached.`
+    : "";
 }

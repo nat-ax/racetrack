@@ -30,6 +30,7 @@ export function registerFrontDeskHandlers(namespace) {
     };
 
     socket.emit("sessions:upcoming", upcomingSessions);
+    socket.emit("sessions:limit", MAX_UPCOMING_SESSIONS);
     socket.on("sessions:create", () => {
       if (upcomingSessions.length >= MAX_UPCOMING_SESSIONS) {
         socket.emit(
