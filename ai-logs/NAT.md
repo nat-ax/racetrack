@@ -77,3 +77,9 @@
 - **Asked** — Add setup and features description, user guide. Prompted generating Beachside Racetrack images. Refactor text.
 - **Kept** — The description and user guide. Kept one generated image image.
 - **Changed or rejected** — Refactored the descriptions. Rejected few images.
+
+## 14. Validate persisted race state
+
+- **Asked** — Add lap validator. Refactor error messages. Add JSDoc.
+- **Kept** — All.
+- **Changed or rejected** — Nothing.
