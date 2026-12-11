@@ -2,7 +2,7 @@ import express from "express";
 import { engine } from "express-handlebars";
 import { createServer } from "node:http";
 
-import { validateAccessKeys } from "./validators.js";
+import { parsePort, validateAccessKeys } from "./validators.js";
 import { logError, logSuccess } from "./logger.js";
 import { wireSockets } from "./sockets.js";
 import { loadState } from "./state.js";
@@ -12,6 +12,12 @@ import pageRouter from "./router.js";
 const accessKeysError = validateAccessKeys(process.env);
 if (accessKeysError) {
   logError(accessKeysError);
+  process.exit(1);
+}
+
+const port = parsePort(process.env.PORT);
+if (port === null) {
+  logError("Invalid PORT. Set it to a decimal integer between 0 and 65535.");
   process.exit(1);
 }
 
@@ -32,7 +38,6 @@ const server = createServer(app);
 
 wireSockets(server);
 
-const port = process.env.PORT || 3000;
 server.listen(port, () => {
-  logSuccess(`Server running at http://localhost:${port}\n`);
+  logSuccess(`Server running at http://localhost:${server.address().port}\n`);
 });

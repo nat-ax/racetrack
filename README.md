@@ -48,6 +48,7 @@ All three staff access keys are **required** and must have **distinct** non-empt
 | `FRONT_DESK_KEY`   | Yes      | Access key for `/front-desk` (Receptionist)                                  |
 | `RACE_CONTROL_KEY` | Yes      | Access key for `/race-control` (Safety Official)                             |
 | `LAP_TRACKER_KEY`  | Yes      | Access key for `/lap-line-tracker` (Lap-line Observer)                       |
+| `PORT`             | No       | Decimal port from `0` to `65535`. Unset or empty uses `3000`.                |
 | `PERSIST`          | No       | Set to `1` to save and restore state in `.racetrack/state.json` across boots |
 
 Set them in your shell:
@@ -78,7 +79,9 @@ LAP_TRACKER_KEY=lap-tracker-secret
   npm run dev
   ```
 
-The server starts at `http://localhost:3000`.
+The default address is `http://localhost:3000`. To choose another port, set
+`PORT=8080` in your `.env` file or shell environment. Set `PORT=0` to let the
+operating system choose an available port. The startup log prints the actual URL.
 
 ### Other Scripts
 
