@@ -10,6 +10,7 @@ import {
   isAuthRateLimited,
   recordFailedAuth,
   getAuthRetryAfter,
+  clearAuthAttempts,
 } from "./rate-limit.js";
 let io;
 
@@ -55,6 +56,7 @@ function registerStaffConnection(endpoint, keyName) {
     }
 
     if (typeof key === "string" && key === process.env[keyName]) {
+      clearAuthAttempts(ip, endpoint);
       next();
       return;
     }
