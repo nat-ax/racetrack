@@ -78,7 +78,13 @@
 - **Kept** — The description and user guide. Kept one generated image image.
 - **Changed or rejected** — Refactored the descriptions. Rejected few images.
 
-## 14. Add renderTimer guard and Refactor
+## 14. Validate persisted race state
+
+- **Asked** — Add lap validator. Refactor error messages. Add JSDoc.
+- **Kept** — All.
+- **Changed or rejected** — Nothing.
+
+## 15. Add renderTimer guard and Refactor
 
 - **Asked** — Fix typos.
 - **Kept** — All.
