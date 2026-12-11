@@ -1,6 +1,6 @@
 import { getAvailableCarNumbers } from "../../public/js/car-numbers.js";
 import { syncScreens } from "../sockets.js";
-import { newId, upcomingSessions } from "../state.js";
+import { newId, upcomingSessions, MAX_UPCOMING_SESSIONS } from "../state.js";
 
 export function registerFrontDeskHandlers(namespace) {
   namespace.on("connection", (socket) => {
@@ -30,7 +30,15 @@ export function registerFrontDeskHandlers(namespace) {
     };
 
     socket.emit("sessions:upcoming", upcomingSessions);
+    socket.emit("sessions:limit", MAX_UPCOMING_SESSIONS);
     socket.on("sessions:create", () => {
+      if (upcomingSessions.length >= MAX_UPCOMING_SESSIONS) {
+        socket.emit(
+          "sessions:error",
+          `Maximum of ${MAX_UPCOMING_SESSIONS} upcoming sessions reached.`,
+        );
+        return;
+      }
       upcomingSessions.push({
         id: newId.session,
         name: `Race ${newId.session}`,

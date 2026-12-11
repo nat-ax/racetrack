@@ -15,6 +15,8 @@ const persistEnabled = process.env.PERSIST === "1";
 
 export const duration = process.argv.includes("--dev") ? 60_000 : 600_000;
 
+export const MAX_UPCOMING_SESSIONS = 25;
+
 export const race = {
   phase: "idle", // "idle" | "racing" | "finished"
   mode: "Danger", // "Safe" | "Hazard" | "Danger" | "Finish"

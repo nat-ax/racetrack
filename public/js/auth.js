@@ -11,7 +11,31 @@ export const staffSocket = io(authForm.dataset.namespace, {
   reconnection: false,
   transports: ["websocket"],
 });
+function startAuthCooldown(retryAfterMs) {
+  submitButton.disabled = true;
+  authInput.disabled = true;
 
+  const endsAt = performance.now() + retryAfterMs;
+
+  function update() {
+    const seconds = Math.max(0, Math.ceil((endsAt - performance.now()) / 1000));
+
+    if (seconds === 0) {
+      clearInterval(timer);
+      delete authStatus.dataset.state;
+      authStatus.textContent = "";
+      submitButton.disabled = false;
+      authInput.disabled = false;
+      authInput.focus();
+      return;
+    }
+
+    authStatus.textContent = `Too many authentication attempts. Try again in ${seconds}s.`;
+  }
+
+  const timer = setInterval(update, 1000);
+  update();
+}
 authForm.addEventListener("submit", (event) => {
   event.preventDefault();
   if (submitButton.disabled) return;
@@ -45,6 +69,10 @@ staffSocket.on("connect_error", (error) => {
     error.message === "websocket error"
       ? "Unable to reach the server. Try again."
       : error.message;
+  if (error.data?.retryAfterMs > 0) {
+    startAuthCooldown(error.data.retryAfterMs);
+    return;
+  }
   authInput.focus();
 });
 

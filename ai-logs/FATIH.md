@@ -80,3 +80,17 @@ Kept — Dynamic driver rendering, paddock message, fullscreen and connection lo
 Changed or rejected — Kept public-socket.js for independent testing
 and used authenticated Socket.IO commands because Race Control still uses mock data.
 Postponed migration to publicInterfaces to avoid merge conflicts.
+
+branch: origin/feat/server-side-rate-limiting'
+Asked — how does race limiting server-side work in express.js
+Kept - the express-rate-limit middleware with a limit of 100 requests per minute per IP.
+Added a maximum of 50 upcoming sessions and moved the capacity constant to state.js.
+Verified HTTP rate limiting through terminal testing.
+Kept persistence unchanged to preserve existing sessions.
+
+9
+Asked — after failed attempts , error message is shown to user but after one minute its not disappearing.
+How to make it disappear after one minute? maybe with a countdown timer or something like that.
+Kept - the error message is shown to user after failed attempts button and input field is not enabled
+and it disappears after one minute and becomes enabled again. I have implemented a countdown timer to show the remaining time until the user can try again.
+Rejected - I have rejected big changes AI offered and made small changes to existing code to implement the countdown timer and error message disappearance after one minute. I have also added a retryAfterMs property to the error object to indicate how long the user should wait before trying again.
