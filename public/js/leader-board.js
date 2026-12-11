@@ -12,9 +12,6 @@ renderLeaderboard([]);
 
 socket.on("disconnect", handleConnectionLoss);
 socket.on("connect_error", handleConnectionLoss);
-socket.on("server:ready", (message) => {
-  console.log(message);
-});
 socket.on("race:state", (state) => {
   const sortedDrivers = sortByFastestLap(state.lapResults);
   renderLeaderboard(sortedDrivers);

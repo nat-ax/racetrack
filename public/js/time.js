@@ -1,4 +1,5 @@
 let timerIntervalId = null;
+let renderedTimer = null;
 
 function formatTime(durationMs) {
   const totalSeconds = Math.max(0, Math.ceil(durationMs / 1000));
@@ -13,15 +14,33 @@ function formatTime(durationMs) {
 export function stopTimer() {
   clearInterval(timerIntervalId);
   timerIntervalId = null;
+  renderedTimer = null;
 }
 
 /**
  * Renders the race timer into timerElement and ticks locally while racing.
+ * Skips restarting when the timer phase, end time, and duration are unchanged.
  * @param {HTMLElement} timerElement - Element displaying the MM:SS timer.
  * @param {object} state - Race state from the server.
  */
 export function renderTimer(timerElement, state) {
+  if (
+    renderedTimer &&
+    renderedTimer.element === timerElement &&
+    renderedTimer.phase === state.phase &&
+    renderedTimer.endsAt === state.endsAt &&
+    renderedTimer.durationMs === state.durationMs
+  ) {
+    return;
+  }
+
   stopTimer();
+  renderedTimer = {
+    element: timerElement,
+    phase: state.phase,
+    endsAt: state.endsAt,
+    durationMs: state.durationMs,
+  };
 
   switch (state.phase) {
     case "idle":
@@ -36,7 +55,10 @@ export function renderTimer(timerElement, state) {
       const updateTimer = () => {
         const timeLeft = endsAtLocal - performance.now();
         timerElement.textContent = formatTime(timeLeft);
-        if (timeLeft <= 0) stopTimer();
+        if (timeLeft <= 0) {
+          clearInterval(timerIntervalId);
+          timerIntervalId = null;
+        }
       };
 
       timerIntervalId = setInterval(updateTimer, 100);

@@ -83,3 +83,9 @@
 - **Asked** — Add lap validator. Refactor error messages. Add JSDoc.
 - **Kept** — All.
 - **Changed or rejected** — Nothing.
+
+## 15. Add renderTimer guard and Refactor
+
+- **Asked** — Fix typos.
+- **Kept** — All.
+- **Changed or rejected** — Nothing.

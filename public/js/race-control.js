@@ -127,10 +127,7 @@ endSessionBtn.addEventListener("click", () => {
 });
 
 staffSocket.on("race:state", (nextState) => {
-  if (state?.phase !== nextState.phase || state?.endsAt !== nextState.endsAt) {
-    renderTimer(raceTimer, nextState);
-  }
-
+  renderTimer(raceTimer, nextState);
   state = nextState;
   render();
 });

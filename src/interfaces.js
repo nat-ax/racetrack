@@ -24,6 +24,7 @@ export const staffInterfaces = [
     script: "/js/lap-line-tracker.js",
   },
 ];
+
 export const publicInterfaces = [
   {
     endpoint: "/leader-board",
@@ -61,6 +62,3 @@ export const publicInterfaces = [
     script: "/js/track-map.js",
   },
 ];
-export const enabledStaffInterfaces = staffInterfaces.filter(
-  ({ endpoint }) => endpoint,
-);

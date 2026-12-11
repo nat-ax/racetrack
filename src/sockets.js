@@ -1,6 +1,6 @@
 import { Server } from "socket.io";
 
-import { enabledStaffInterfaces } from "./interfaces.js";
+import { staffInterfaces } from "./interfaces.js";
 import { log } from "./logger.js";
 import { registerFrontDeskHandlers } from "./handlers/front-desk.js";
 import { registerRaceControlHandlers } from "./handlers/race-control.js";
@@ -26,7 +26,7 @@ export function wireSockets(server) {
     socket.emit("race:state", getPublicState());
   });
 
-  for (const { endpoint, keyName } of enabledStaffInterfaces) {
+  for (const { endpoint, keyName } of staffInterfaces) {
     registerStaffConnection(endpoint, keyName);
   }
 }

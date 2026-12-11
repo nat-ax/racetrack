@@ -52,7 +52,7 @@ export function registerRaceControlHandlers(namespace) {
  * @param {number} sessionId - Session shown in the briefing.
  * @returns {string | undefined} An error message if the command fails.
  */
-export function startRace(sessionId) {
+function startRace(sessionId) {
   if (race.phase !== "idle") {
     return "A race is already in progress.";
   }
@@ -94,7 +94,7 @@ export function startRace(sessionId) {
  * @param {string} nextMode - Target race mode.
  * @returns {string | undefined} An error message if the command fails.
  */
-export function setMode(sessionId, nextMode) {
+function setMode(sessionId, nextMode) {
   if (!["Safe", "Hazard", "Danger", "Finish"].includes(nextMode)) {
     return "Invalid race mode.";
   }
@@ -130,7 +130,7 @@ function finishRace() {
  * @param {number} sessionId - Finished session shown on Race Control.
  * @returns {string | undefined} An error message if the command fails.
  */
-export function endSession(sessionId) {
+function endSession(sessionId) {
   if (race.phase !== "finished" || race.activeSession.id !== sessionId) {
     return "Only the finished race session can be ended.";
   }
