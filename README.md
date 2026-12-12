@@ -94,7 +94,7 @@ Visiting `/` opens the homepage with links to every public display and staff scr
 
 ### Staff Interfaces (Access-Key Protected)
 
-Each staff screen prompts for its role's access key before opening its Socket.IO connection. Incorrect keys are rejected after a `500 ms` delay and re-prompted.
+Each staff screen prompts for its role's access key. The server waits at least `500 ms` before rejecting an incorrect key or a sign-in attempt during a cooldown. After 10 incorrect attempts for the same role and IP address within a minute, the page shows how long to wait before trying again.
 
 | Interface        | Persona           | Route               | Env Key            |
 | ---------------- | ----------------- | ------------------- | ------------------ |
@@ -155,7 +155,7 @@ Open `/leader-board`, `/next-race`, `/race-countdown`, `/race-flags`, and `/trac
 Where the specification left behavior open, we made the following choices:
 
 - **Starting an empty session:** A race requires at least one registered driver. Race Control disables **Start Race** and rejects the command if the next session has no drivers.
-- **Roster validation & car limits:** Sessions allow up to `8` drivers (cars `1`–`8`). Driver names must be non-empty, `20` characters or fewer, and case-insensitively unique within the same session.
+- **Roster validation & car limits:** Sessions allow up to `8` drivers (cars `1`–`8`). Driver names must be non-empty, `14` characters or fewer, and case-insensitively unique within the same session.
 - **Leader Board before the first race and between sessions:** Before any race has run, the results table stays empty while the flag shows `DANGER` and the timer displays the configured session length. After **End Session**, the completed race's final standings remain visible until the next race starts.
 - **Leaderboard ranking & tie-breaking:** Drivers are sorted by fastest lap ascending. Drivers without a completed timed lap (0 or 1 crossing) appear below timed drivers; ties are broken by car number ascending.
 - **Next Race paddock call:** `/next-race` always displays the first upcoming session in the queue, and shows the paddock call banner only when the track is `idle` and that session has at least one driver.

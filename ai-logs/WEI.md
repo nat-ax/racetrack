@@ -107,3 +107,9 @@
 - **Asked:** Fix crossings replayed after returning to a hidden tab, misleading results for untimed cars, and highlights carrying over to the next driver.
 - **Kept:** Resume from the latest lap counts, cancel active highlights at session boundaries, and use the leaderboard's fastest-lap order for timed cars.
 - **Changed or rejected:** List cars without a timed lap as unranked and reserve the finish-line positions for drivers who earned a rank.
+
+## 19. Delay rate-limited sign-ins and fit driver names on phones
+
+- **Asked:** Apply the 500 ms response delay during staff login cooldowns and measure a shorter driver name limit for a 375 px Race Control screen.
+- **Kept:** Delay both kinds of login rejection and report the remaining cooldown when sending the response. Fourteen consecutive W characters fit beside the car number at 375 px.
+- **Changed or rejected:** Updated the three existing name checks directly to keep the change small and apply the same limit to saved rosters.
