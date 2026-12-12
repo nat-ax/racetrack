@@ -64,8 +64,8 @@ function validateDriver(driver, nextDriverId, seenIds, seenNames, seenCars) {
     throw new Error("Saved driver name must be a string.");
   }
   const name = driver.name.trim();
-  if (name === "" || [...name].length > 20) {
-    throw new Error("Saved driver name must be 1 to 20 characters.");
+  if (name === "" || [...name].length > 14) {
+    throw new Error("Saved driver name must be 1 to 14 characters.");
   }
   const normalizedName = name.toLowerCase();
   if (seenNames.has(normalizedName)) {

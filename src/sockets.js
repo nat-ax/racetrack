@@ -12,6 +12,8 @@ import {
   getAuthRetryAfter,
   clearAuthAttempts,
 } from "./rate-limit.js";
+
+const AUTH_FAILURE_DELAY_MS = 500;
 let io;
 
 /**
@@ -33,8 +35,7 @@ export function wireSockets(server) {
 
 /**
  * Registers a staff namespace and checks its access key during the handshake.
- * Incorrect keys are rejected after 500 ms.
- * Further attempts are rejected immediately until the rate limit expires.(10 failed attempts per minute)
+ * Incorrect keys and requests during a cooldown are both rejected after 500 ms.
  * @param {string} endpoint - The path of the staff namespace.
  * @param {string} keyName - The name of the environment variable holding the staff key.
  */
@@ -46,12 +47,12 @@ function registerStaffConnection(endpoint, keyName) {
     const key = socket.handshake.auth?.key;
 
     if (isAuthRateLimited(ip, endpoint)) {
-      const error = new Error("Too many authentication attempts.");
-
-      error.data = {
-        retryAfterMs: getAuthRetryAfter(ip, endpoint),
-      };
-      next(error);
+      const retryAt = Date.now() + getAuthRetryAfter(ip, endpoint);
+      setTimeout(() => {
+        const error = new Error("Too many authentication attempts.");
+        error.data = { retryAfterMs: Math.max(0, retryAt - Date.now()) };
+        next(error);
+      }, AUTH_FAILURE_DELAY_MS);
       return;
     }
 
@@ -64,7 +65,7 @@ function registerStaffConnection(endpoint, keyName) {
 
     setTimeout(() => {
       next(new Error("Incorrect access key. Try again."));
-    }, 500);
+    }, AUTH_FAILURE_DELAY_MS);
   });
 
   namespace.on("connection", (socket) => {

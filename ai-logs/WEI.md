@@ -113,3 +113,9 @@
 - **Asked:** Validate the server port for issue #66, handle occupied and privileged ports, and apply the same default to empty and whitespace-only values.
 - **Kept:** Trim the setting before checking for a blank value so both use port 3000. Validate decimal ports, print the assigned port for `PORT=0`, and report occupied ports and permission errors at startup.
 - **Changed or rejected:** Kept ports below 1024 available because bind permissions vary by deployment. Let the operating system decide whether the process can use the requested port.
+
+## 20. Delay rate-limited sign-ins and fit driver names on phones
+
+- **Asked:** Apply the 500 ms response delay during staff login cooldowns and measure a shorter driver name limit for a 375 px Race Control screen.
+- **Kept:** Delay both kinds of login rejection and report the remaining cooldown when sending the response. Fourteen consecutive W characters fit beside the car number at 375 px.
+- **Changed or rejected:** Updated the three existing name checks directly to keep the change small and apply the same limit to saved rosters.
