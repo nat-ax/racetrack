@@ -27,14 +27,14 @@ export function validateAccessKeys(env) {
 }
 
 /**
- * Parses the optional HTTP port. An empty setting uses the default port.
+ * Parses the optional HTTP port. A blank setting uses the default port.
  * @param {string | undefined} value - PORT from the environment.
  * @returns {number | null} The TCP port, or null for an invalid setting.
  */
 export function parsePort(value) {
-  if (value === undefined || value === "") return 3000;
+  const digits = value?.trim();
+  if (!digits) return 3000;
 
-  const digits = value.trim();
   const port = Number(digits);
   return /^\d+$/.test(digits) && port <= 65535 ? port : null;
 }

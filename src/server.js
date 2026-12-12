@@ -38,6 +38,21 @@ const server = createServer(app);
 
 wireSockets(server);
 
+function handleListenError(error) {
+  if (error.code === "EADDRINUSE") {
+    logError(`Port ${port} is already in use. Choose a different PORT.`);
+  } else if (error.code === "EACCES") {
+    logError(
+      `Permission denied for port ${port}. Choose a PORT this process can use.`,
+    );
+  } else {
+    logError(`Could not listen on port ${port}.`, error);
+  }
+  process.exit(1);
+}
+
+server.once("error", handleListenError);
 server.listen(port, () => {
+  server.off("error", handleListenError);
   logSuccess(`Server running at http://localhost:${server.address().port}\n`);
 });

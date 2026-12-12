@@ -48,7 +48,7 @@ All three staff access keys are **required** and must have **distinct** non-empt
 | `FRONT_DESK_KEY`   | Yes      | Access key for `/front-desk` (Receptionist)                                  |
 | `RACE_CONTROL_KEY` | Yes      | Access key for `/race-control` (Safety Official)                             |
 | `LAP_TRACKER_KEY`  | Yes      | Access key for `/lap-line-tracker` (Lap-line Observer)                       |
-| `PORT`             | No       | Decimal port from `0` to `65535`. Unset or empty uses `3000`.                |
+| `PORT`             | No       | Decimal port from `0` to `65535`. Unset or blank values default to `3000`.   |
 | `PERSIST`          | No       | Set to `1` to save and restore state in `.racetrack/state.json` across boots |
 
 Set them in your shell:
