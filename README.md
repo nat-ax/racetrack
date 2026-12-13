@@ -209,6 +209,8 @@ When adding or editing a driver on `/front-desk`, the receptionist can pick any 
 
 Live demo: [https://racetrack.nat.ax/](https://racetrack.nat.ax/)
 
+> **Note:** The hosted demo runs behind a local Cloudflare Tunnel, so visitors share the same rate-limit bucket (`50` page requests/min and `10` failed staff sign-in attempts/min per role). When running locally or on a LAN, limits apply per client IP.
+
 ---
 
 **Happy racing!**
