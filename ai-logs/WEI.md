@@ -119,3 +119,9 @@
 - **Asked:** Apply the 500 ms response delay during staff login cooldowns and measure a shorter driver name limit for a 375 px Race Control screen.
 - **Kept:** Delay both kinds of login rejection and report the remaining cooldown when sending the response. Fourteen consecutive W characters fit beside the car number at 375 px.
 - **Changed or rejected:** Updated the three existing name checks directly to keep the change small and apply the same limit to saved rosters.
+
+## 21. Clarify the paddock call, finish flag, and empty briefing
+
+- **Asked:** Tell drivers when to confirm car numbers, show a chequered flag beside FINISH, and distinguish an empty session from a briefing.
+- **Kept:** Updated the paddock message, added the leaderboard flag, and made the briefing heading follow the current driver list.
+- **Changed or rejected:** Kept the queued session visible and editable so the receptionist can update assignments until the race starts.
