@@ -16,7 +16,7 @@ const views = [emptyView, briefingView, controlsView, finishView];
 
 const nextSessionName = document.getElementById("next-session-name");
 const briefingList = document.getElementById("briefing-list");
-const briefingHint = document.getElementById("briefing-hint");
+const briefingTitle = document.getElementById("briefing-title");
 const startRaceBtn = document.getElementById("start-race-btn");
 
 const activeSessionName = document.getElementById("active-session-name");
@@ -55,7 +55,9 @@ function renderBriefing(session) {
   }
 
   const hasDrivers = session.drivers.length > 0;
-  briefingHint.hidden = hasDrivers;
+  briefingTitle.textContent = hasDrivers
+    ? "Next session briefing"
+    : "Waiting for drivers";
   startRaceBtn.disabled = !hasDrivers;
 }
 

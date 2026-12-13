@@ -39,6 +39,18 @@
   color: var(--bg-color);
 }
 
+#race-mode[data-mode="finish"]::after {
+  content: "";
+  display: inline-block;
+  width: 1.5em;
+  height: 1em;
+  margin-left: 0.4em;
+  vertical-align: -0.1em;
+  border: 1px solid black;
+  background: conic-gradient(black 25%, white 0 50%, black 0 75%, white 0) 0 0 /
+    0.5em 0.5em;
+}
+
 /* Leaderboard table */
 
 .race-results {
