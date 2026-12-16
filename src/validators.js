@@ -1,4 +1,3 @@
-import { isDeepStrictEqual } from "node:util";
 import { staffInterfaces } from "./interfaces.js";
 
 const requiredKeys = staffInterfaces.map(({ keyName }) => keyName);
@@ -101,11 +100,7 @@ function validateSession(session, nextSessionId, nextDriverId, seenSessionIds) {
   if (typeof session.name !== "string" || session.name.trim() === "") {
     throw new Error("Saved session name must be a non-empty string.");
   }
-  validateRoster(session.drivers, nextDriverId);
-}
-
-function validateRoster(drivers, nextDriverId) {
-  if (!Array.isArray(drivers) || drivers.length > 8) {
+  if (!Array.isArray(session.drivers) || session.drivers.length > 8) {
     throw new Error(
       "Saved session drivers must be an array of up to 8 entries.",
     );
@@ -114,34 +109,8 @@ function validateRoster(drivers, nextDriverId) {
   const seenDriverIds = new Set();
   const seenNames = new Set();
   const seenCars = new Set();
-  for (const driver of drivers) {
+  for (const driver of session.drivers) {
     validateDriver(driver, nextDriverId, seenDriverIds, seenNames, seenCars);
-  }
-}
-
-function validatePublication({ revision, published, drivers }, nextDriverId) {
-  // Queues saved before manual publishing are restored as drafts.
-  if (revision === undefined && published === undefined) return;
-  if (!Number.isSafeInteger(revision) || revision < 0) {
-    throw new Error("Saved roster revision is invalid.");
-  }
-  if (published === null) return;
-  if (
-    !isPlainObject(published) ||
-    !Number.isSafeInteger(published.revision) ||
-    published.revision < 0 ||
-    published.revision > revision
-  ) {
-    throw new Error("Saved published roster revision is invalid.");
-  }
-  validateRoster(published.drivers, nextDriverId);
-  if (
-    published.revision === revision &&
-    !isDeepStrictEqual(published.drivers, drivers)
-  ) {
-    throw new Error(
-      "Saved published roster does not match the draft at the same revision.",
-    );
   }
 }
 
@@ -233,9 +202,6 @@ export function validateState(saved) {
   const seenSessionIds = new Set();
   for (const session of sessions) {
     validateSession(session, nextSessionId, nextDriverId, seenSessionIds);
-  }
-  for (const session of saved.upcomingSessions) {
-    validatePublication(session, nextDriverId);
   }
 
   validateLapState(saved.lapStateByCar, activeSession);
