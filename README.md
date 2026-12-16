@@ -125,7 +125,8 @@ Unauthenticated screens intended for large displays. Each includes a **Fullscree
 2. Click **Add Session** to create a new queued race, or click an existing session in the list to manage its drivers.
 3. Enter a driver's name, optionally choose a specific car (`Car 1`–`Car 8`) or leave **Auto-assign**, and submit.
 4. Click a driver's **Edit** button to rename them or reassign their car, or **Remove** to remove a driver or queued session.
-5. Once a race starts in Race Control, it leaves the upcoming queue and can no longer be edited from Front Desk.
+5. Click **Publish** to share the selected roster with Next Race and Race Control. Later edits stay in Front Desk until you publish again.
+6. Once a race starts in Race Control, it leaves the upcoming queue and can no longer be edited from Front Desk.
 
 ### 2. Run a Race (`/race-control`)
 
@@ -138,7 +139,7 @@ Unauthenticated screens intended for large displays. Each includes a **Fullscree
    - **Danger** (red) — stop immediately
    - **Finish** (chequered) — end the race early and bring cars back to the pit lane
 4. When the timer reaches `00:00`, the server automatically switches the race to **Finish**.
-5. Once all cars have returned to the pit lane, click **End Session**. Track mode resets to **Danger** (red), `/next-race` calls the next group to the paddock, and Race Control shows the next briefing.
+5. Once all cars have returned to the pit lane, click **End Session**. Track mode resets to **Danger** (red). If the next roster is published and has drivers, `/next-race` calls the group to the paddock and Race Control shows the briefing.
 
 ### 3. Record Lap Crossings (`/lap-line-tracker`)
 
@@ -161,7 +162,7 @@ Where the specification left behavior open, we made the following choices:
 - **Roster validation & car limits:** Sessions allow up to `8` drivers (cars `1`–`8`). Driver names must be non-empty, `14` characters or fewer, and case-insensitively unique within the same session.
 - **Leader Board before the first race and between sessions:** Before any race has run, the results table stays empty while the flag shows `DANGER` and the timer displays the configured session length. After **End Session**, the completed race's final standings remain visible until the next race starts.
 - **Leaderboard ranking & tie-breaking:** Drivers are sorted by fastest lap ascending. Drivers without a completed timed lap (0 or 1 crossing) appear below timed drivers; ties are broken by car number ascending.
-- **Next Race paddock call:** `/next-race` always displays the first upcoming session in the queue, and shows the paddock call banner only when the track is `idle` and that session has at least one driver.
+- **Next Race paddock call:** Next Race and Race Control wait for the first queued session to be published. The paddock call appears when the track is `idle` and the published roster has at least one driver.
 - **Race Countdown when idle or finished:** Displays `"No active race"` with the timer hidden while `idle`, and displays `00:00` while `finished` until **End Session**.
 - **Fail-safe flag on disconnect:** `/race-flags` defaults to `Danger` (red) before racing, after **End Session**, and automatically falls back to `Danger` if its WebSocket connection drops.
 - **Clock-skew-resistant timers:** Countdown clients combine server timestamps with local time so timers stay accurate even if a browser's clock differs from the server.
@@ -179,6 +180,7 @@ PERSIST=1 npm start
 
 - Writes atomically to `.racetrack/state.json` via a temporary file and rename on every state update.
 - Restores queued sessions, active/previous race state, lap results, and ID counters on boot, and either resumes the remaining race timer or expires a race whose deadline passed while the server was offline.
+- Draft edits and published rosters are restored separately. Upcoming sessions saved before manual publishing appear as drafts until Front Desk sends them.
 - Fails fast at startup if `.racetrack/` is not writable or `.racetrack/state.json` is corrupted (to avoid silently overwriting data).
 - Runtime save errors are logged to `stderr` without blocking live race operations. Delete `.racetrack/state.json` to reset persisted state.
 

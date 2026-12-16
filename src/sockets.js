@@ -5,7 +5,12 @@ import { log } from "./logger.js";
 import { registerFrontDeskHandlers } from "./handlers/front-desk.js";
 import { registerRaceControlHandlers } from "./handlers/race-control.js";
 import { registerLapTrackerHandlers } from "./handlers/lap-tracker.js";
-import { getPublicState, getState, saveState } from "./state.js";
+import {
+  getFrontDeskSessions,
+  getPublicState,
+  getState,
+  saveState,
+} from "./state.js";
 import {
   isAuthRateLimited,
   recordFailedAuth,
@@ -85,19 +90,22 @@ function registerStaffConnection(endpoint, keyName) {
   }
 }
 
+export function syncFrontDesk() {
+  saveState();
+  io.of("/front-desk").emit("sessions:upcoming", getFrontDeskSessions());
+}
+
 /**
- * Broadcasts the latest race and session state to active screens.
+ * Broadcasts the latest race state and published roster to active screens.
  * @param {{ queueChanged?: boolean }} [options]
  */
 export function syncScreens({ queueChanged = false } = {}) {
-  saveState();
-  const currentState = getState();
   if (queueChanged) {
-    io.of("/front-desk").emit(
-      "sessions:upcoming",
-      currentState.upcomingSessions,
-    );
+    syncFrontDesk();
+  } else {
+    saveState();
   }
+  const currentState = getState();
   io.of("/race-control").emit("race:state", currentState);
   io.of("/lap-line-tracker").emit("race:state", currentState);
   io.emit("race:state", getPublicState(currentState));

@@ -2,6 +2,7 @@ import { syncScreens } from "../sockets.js";
 import {
   race,
   duration,
+  getNextPublishedSession,
   getState,
   lapStateByCar,
   upcomingSessions,
@@ -41,7 +42,7 @@ export function registerRaceControlHandlers(namespace) {
       });
     };
 
-    onCommand("race:start", (d) => startRace(d?.sessionId));
+    onCommand("race:start", (d) => startRace(d?.sessionId, d?.revision));
     onCommand("race:mode", (d) => setMode(d?.sessionId, d?.mode));
     onCommand("race:end", (d) => endSession(d?.sessionId));
   });
@@ -50,25 +51,34 @@ export function registerRaceControlHandlers(namespace) {
 /**
  * Starts the next queued race session and begins the countdown timer.
  * @param {number} sessionId - Session shown in the briefing.
+ * @param {number} revision - Published roster shown in the briefing.
  * @returns {string | undefined} An error message if the command fails.
  */
-function startRace(sessionId) {
+function startRace(sessionId, revision) {
   if (race.phase !== "idle") {
     return "A race is already in progress.";
   }
 
-  const nextSession = upcomingSessions[0];
+  const nextSession = getNextPublishedSession();
   if (!nextSession) {
-    return "No upcoming race session to start.";
+    return "No published race session to start.";
   }
   if (nextSession.id !== sessionId) {
     return "Invalid session ID.";
+  }
+  if (nextSession.revision !== revision) {
+    return "The published roster changed. Review the updated briefing before starting.";
   }
   if (nextSession.drivers.length === 0) {
     return "At least one driver required to start the race.";
   }
 
-  race.activeSession = upcomingSessions.shift();
+  upcomingSessions.shift();
+  race.activeSession = {
+    id: nextSession.id,
+    name: nextSession.name,
+    drivers: nextSession.drivers,
+  };
 
   lapStateByCar.clear();
   for (const driver of race.activeSession.drivers) {

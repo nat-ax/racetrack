@@ -81,7 +81,11 @@ export function loadState() {
   upcomingSessions.splice(
     0,
     upcomingSessions.length,
-    ...saved.upcomingSessions,
+    ...saved.upcomingSessions.map((session) => ({
+      revision: 0,
+      published: null,
+      ...session,
+    })),
   );
   lapStateByCar.clear();
   for (const [carNumber, car] of laps) {
@@ -121,20 +125,30 @@ export function saveState() {
   }
 }
 
-/**
- * Returns a safe copy of the current race state.
- * @returns {object} Current race state.
- */
-export function getState() {
-  const copy = structuredClone(race);
-  const queueCopy = structuredClone(upcomingSessions);
+export function getFrontDeskSessions() {
+  return upcomingSessions.map(({ id, name, drivers, revision, published }) => ({
+    id,
+    name,
+    drivers,
+    revision,
+    publishedRevision: published?.revision ?? null,
+  }));
+}
 
+export function getNextPublishedSession() {
+  const next = upcomingSessions[0];
+  if (!next?.published) return null;
+  return { id: next.id, name: next.name, ...structuredClone(next.published) };
+}
+
+export function getState() {
+  const nextSession = getNextPublishedSession();
   return {
-    ...copy,
-    upcomingSessions: queueCopy,
+    ...structuredClone(race),
     durationMs: duration,
     serverTime: Date.now(),
-    nextSession: queueCopy[0] ?? null,
+    nextSession,
+    awaitingPublication: upcomingSessions.length > 0 && nextSession === null,
   };
 }
 
@@ -153,6 +167,7 @@ export function getPublicState(currentState = getState()) {
     activeSession: currentState.activeSession,
     prevSession: currentState.activeSession ? null : currentState.prevSession,
     nextSession: currentState.nextSession,
+    awaitingPublication: currentState.awaitingPublication,
     lapResults: Array.from(lapStateByCar, ([carNumber, car]) => ({
       carNumber,
       driverName: car.driverName,

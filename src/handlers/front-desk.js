@@ -1,6 +1,11 @@
 import { getAvailableCarNumbers } from "../../public/js/car-numbers.js";
-import { syncScreens } from "../sockets.js";
-import { newId, upcomingSessions, MAX_UPCOMING_SESSIONS } from "../state.js";
+import { syncFrontDesk, syncScreens } from "../sockets.js";
+import {
+  getFrontDeskSessions,
+  newId,
+  upcomingSessions,
+  MAX_UPCOMING_SESSIONS,
+} from "../state.js";
 
 export function registerFrontDeskHandlers(namespace) {
   namespace.on("connection", (socket) => {
@@ -21,7 +26,7 @@ export function registerFrontDeskHandlers(namespace) {
               }
             : saveDriver(request, name);
         if (result.ok) {
-          syncScreens({ queueChanged: true });
+          syncFrontDesk();
         }
         if (typeof acknowledge === "function") {
           acknowledge(result);
@@ -29,7 +34,7 @@ export function registerFrontDeskHandlers(namespace) {
       });
     };
 
-    socket.emit("sessions:upcoming", upcomingSessions);
+    socket.emit("sessions:upcoming", getFrontDeskSessions());
     socket.emit("sessions:limit", MAX_UPCOMING_SESSIONS);
     socket.on("sessions:create", () => {
       if (upcomingSessions.length >= MAX_UPCOMING_SESSIONS) {
@@ -43,11 +48,33 @@ export function registerFrontDeskHandlers(namespace) {
         id: newId.session,
         name: `Race ${newId.session}`,
         drivers: [],
+        revision: 0,
+        published: null,
       });
 
       newId.session += 1;
 
       syncScreens({ queueChanged: true });
+    });
+    socket.on("sessions:publish", (request, acknowledge) => {
+      const session = upcomingSessions.find(
+        (entry) => entry.id === request?.sessionId,
+      );
+      let error;
+      if (!session) {
+        error = "This session is no longer available.";
+      } else if (request.revision !== session.revision) {
+        error = "The roster changed. Review it before publishing again.";
+      } else if (session.published?.revision !== session.revision) {
+        session.published = {
+          revision: session.revision,
+          drivers: structuredClone(session.drivers),
+        };
+        syncScreens({ queueChanged: true });
+      }
+      if (typeof acknowledge === "function") {
+        acknowledge(error ? { ok: false, error } : { ok: true });
+      }
     });
     socket.on("sessions:remove", (sessionId) => {
       const index = upcomingSessions.findIndex(
@@ -93,9 +120,11 @@ export function registerFrontDeskHandlers(namespace) {
         return { ok: false, error: "That car is not available in this race." };
       }
 
-      driver.name = name;
-      if (carNumber !== undefined) {
-        driver.carNumber = carNumber;
+      const assignedCar = carNumber ?? driver.carNumber;
+      if (driver.name !== name || driver.carNumber !== assignedCar) {
+        driver.name = name;
+        driver.carNumber = assignedCar;
+        session.revision += 1;
       }
       return { ok: true };
     });
@@ -134,6 +163,7 @@ export function registerFrontDeskHandlers(namespace) {
       }
 
       session.drivers.push({ id: newId.driver, name, carNumber });
+      session.revision += 1;
       newId.driver += 1;
       return { ok: true };
     });
@@ -152,7 +182,8 @@ export function registerFrontDeskHandlers(namespace) {
         return;
       }
       session.drivers.splice(index, 1);
-      syncScreens({ queueChanged: true });
+      session.revision += 1;
+      syncFrontDesk();
     });
   });
 }
