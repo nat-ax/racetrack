@@ -48,8 +48,6 @@ export function registerFrontDeskHandlers(namespace) {
         id: newId.session,
         name: `Race ${newId.session}`,
         drivers: [],
-        revision: 0,
-        published: null,
       });
 
       newId.session += 1;
@@ -60,20 +58,16 @@ export function registerFrontDeskHandlers(namespace) {
       const session = upcomingSessions.find(
         (entry) => entry.id === request?.sessionId,
       );
-      let error;
-      if (!session) {
-        error = "This session is no longer available.";
-      } else if (request.revision !== session.revision) {
-        error = "The roster changed. Review it before publishing again.";
-      } else if (session.published?.revision !== session.revision) {
-        session.published = {
-          revision: session.revision,
-          drivers: structuredClone(session.drivers),
-        };
+      if (session) {
+        session.published = { drivers: structuredClone(session.drivers) };
         syncScreens({ queueChanged: true });
       }
       if (typeof acknowledge === "function") {
-        acknowledge(error ? { ok: false, error } : { ok: true });
+        acknowledge(
+          session
+            ? { ok: true }
+            : { ok: false, error: "This session is no longer available." },
+        );
       }
     });
     socket.on("sessions:remove", (sessionId) => {
@@ -120,11 +114,9 @@ export function registerFrontDeskHandlers(namespace) {
         return { ok: false, error: "That car is not available in this race." };
       }
 
-      const assignedCar = carNumber ?? driver.carNumber;
-      if (driver.name !== name || driver.carNumber !== assignedCar) {
-        driver.name = name;
-        driver.carNumber = assignedCar;
-        session.revision += 1;
+      driver.name = name;
+      if (carNumber !== undefined) {
+        driver.carNumber = carNumber;
       }
       return { ok: true };
     });
@@ -163,7 +155,6 @@ export function registerFrontDeskHandlers(namespace) {
       }
 
       session.drivers.push({ id: newId.driver, name, carNumber });
-      session.revision += 1;
       newId.driver += 1;
       return { ok: true };
     });
@@ -182,7 +173,6 @@ export function registerFrontDeskHandlers(namespace) {
         return;
       }
       session.drivers.splice(index, 1);
-      session.revision += 1;
       syncFrontDesk();
     });
   });

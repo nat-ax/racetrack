@@ -15,8 +15,6 @@ const sessionLimitStatus = document.getElementById("session-limit-status");
 const publishButton = document.getElementById("publish-session");
 const publishStatus = document.getElementById("publish-status");
 let selectedSession = null;
-let pendingPublish = null;
-let publishError = "";
 let driverEditor = null;
 let maxUpcomingSessions = null;
 let upcomingSessionCount = 0;
@@ -25,27 +23,22 @@ addButton.addEventListener("click", () => {
 });
 
 publishButton.addEventListener("click", () => {
-  if (!selectedSession || publishButton.disabled || !staffSocket.connected)
+  if (!selectedSession || !staffSocket.connected || publishButton.disabled)
     return;
-
-  const request = {
-    sessionId: selectedSession.id,
-    revision: selectedSession.revision,
-  };
-  pendingPublish = request;
-  publishError = "";
-  renderPublishControls();
-  staffSocket.emit("sessions:publish", request, (err, result) => {
-    if (pendingPublish !== request) return;
-    pendingPublish = null;
-    if (err || !result) {
-      publishError =
-        "Publication not confirmed. Check the roster before trying again.";
-    } else if (!result.ok) {
-      publishError = result.error;
-    }
-    renderPublishControls();
-  });
+  const session = selectedSession;
+  publishButton.disabled = true;
+  publishStatus.textContent = "Publishing…";
+  staffSocket.emit(
+    "sessions:publish",
+    { sessionId: session.id },
+    (err, result) => {
+      if (selectedSession === session && (err || !result?.ok)) {
+        publishStatus.textContent =
+          result?.error ?? "Publication not confirmed. Try again.";
+        publishButton.disabled = false;
+      }
+    },
+  );
 });
 
 const clearPendingAdd = bindDriverForm(
@@ -69,33 +62,11 @@ staffSocket.on("drivers:error", (message) => {
   driverNameInput.focus();
 });
 staffSocket.on("disconnect", () => {
-  pendingPublish = null;
-  publishError = "";
-  renderPublishControls();
   maxUpcomingSessions = null;
   updateSessionCapacity();
   clearPendingAdd();
   driverEditor?.clearPendingSave();
 });
-
-function renderPublishControls() {
-  if (!selectedSession) return;
-
-  const { revision, publishedRevision } = selectedSession;
-  const published = publishedRevision === revision;
-  publishButton.disabled =
-    !staffSocket.connected || !!pendingPublish || published;
-  if (published) {
-    publishStatus.textContent = "Published";
-  } else if (pendingPublish) {
-    publishStatus.textContent = "Publishing…";
-  } else {
-    const status = publishedRevision === null ? "Draft" : "Unpublished changes";
-    publishStatus.textContent = publishError
-      ? `${status}. ${publishError}`
-      : status;
-  }
-}
 
 function bindDriverForm(form, eventName, getTarget, onSaved) {
   const input = form.querySelector("input");
@@ -223,7 +194,6 @@ function renderSessions(sessions) {
 
   if (sessions.length === 0) {
     selectedSession = null;
-    pendingPublish = null;
     driverEditor = null;
     resetAddDriverForm();
     driverList.replaceChildren();
@@ -245,15 +215,9 @@ function renderDrivers(session) {
     driverEditor = null;
     resetAddDriverForm();
   }
-  if (
-    selectedSession?.id !== session.id ||
-    selectedSession?.revision !== session.revision
-  ) {
-    pendingPublish = null;
-    publishError = "";
-  }
   selectedSession = session;
-  renderPublishControls();
+  publishStatus.textContent = session.publishStatus;
+  publishButton.disabled = session.publishStatus === "Published";
 
   for (const button of sessionList.querySelectorAll(".fd-session-button")) {
     button.setAttribute("aria-pressed", button.value === String(session.id));

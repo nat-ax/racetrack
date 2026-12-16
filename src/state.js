@@ -36,43 +36,6 @@ export const newId = {
   driver: 1,
 };
 
-function validateSavedPublications(saved) {
-  const publishedSessions = [];
-  for (const {
-    id,
-    name,
-    drivers,
-    revision,
-    published,
-  } of saved.upcomingSessions) {
-    // Older saves have no publication metadata.
-    if (revision === undefined && published === undefined) continue;
-    if (!Number.isSafeInteger(revision) || revision < 0) {
-      throw new Error("Saved roster revision is invalid.");
-    }
-    if (published === null) continue;
-    if (
-      !Number.isSafeInteger(published?.revision) ||
-      published.revision < 0 ||
-      published.revision > revision
-    ) {
-      throw new Error("Saved published roster revision is invalid.");
-    }
-    if (
-      published.revision === revision &&
-      !isDeepStrictEqual(published.drivers, drivers)
-    ) {
-      throw new Error(
-        "Saved published roster does not match the draft at the same revision.",
-      );
-    }
-    publishedSessions.push({ id, name, drivers: published.drivers });
-  }
-  if (publishedSessions.length > 0) {
-    validateState({ ...saved, upcomingSessions: publishedSessions });
-  }
-}
-
 /**
  * Loads previously saved state when PERSIST=1 and a state file exists.
  * @returns {string | null} An error message, or null when startup can proceed.
@@ -102,7 +65,12 @@ export function loadState() {
   try {
     saved = JSON.parse(raw);
     validateState(saved);
-    validateSavedPublications(saved);
+    const publishedSessions = saved.upcomingSessions
+      .filter((session) => session.published != null)
+      .map((session) => ({ ...session, drivers: session.published.drivers }));
+    if (publishedSessions.length > 0) {
+      validateState({ ...saved, upcomingSessions: publishedSessions });
+    }
     laps = new Map(saved.lapStateByCar);
   } catch (error) {
     return `Invalid state file: ${stateFile} (${error.message})`;
@@ -120,11 +88,7 @@ export function loadState() {
   upcomingSessions.splice(
     0,
     upcomingSessions.length,
-    ...saved.upcomingSessions.map((session) => ({
-      revision: 0,
-      published: null,
-      ...session,
-    })),
+    ...saved.upcomingSessions,
   );
   lapStateByCar.clear();
   for (const [carNumber, car] of laps) {
@@ -165,29 +129,39 @@ export function saveState() {
 }
 
 export function getFrontDeskSessions() {
-  return upcomingSessions.map(({ id, name, drivers, revision, published }) => ({
-    id,
-    name,
-    drivers,
-    revision,
-    publishedRevision: published?.revision ?? null,
-  }));
+  return upcomingSessions.map(({ id, name, drivers, published }) => {
+    let publishStatus = "Draft";
+    if (published) {
+      publishStatus = isDeepStrictEqual(drivers, published.drivers)
+        ? "Published"
+        : "Unpublished changes";
+    }
+    return { id, name, drivers, publishStatus };
+  });
 }
 
 export function getNextPublishedSession() {
   const next = upcomingSessions[0];
   if (!next?.published) return null;
-  return { id: next.id, name: next.name, ...structuredClone(next.published) };
+  return {
+    id: next.id,
+    name: next.name,
+    drivers: structuredClone(next.published.drivers),
+  };
 }
 
+/**
+ * Returns a safe copy of the current race state.
+ * @returns {object} Current race state.
+ */
 export function getState() {
-  const nextSession = getNextPublishedSession();
+  const copy = structuredClone(race);
+
   return {
-    ...structuredClone(race),
+    ...copy,
     durationMs: duration,
     serverTime: Date.now(),
-    nextSession,
-    awaitingPublication: upcomingSessions.length > 0 && nextSession === null,
+    nextSession: getNextPublishedSession(),
   };
 }
 
@@ -206,7 +180,6 @@ export function getPublicState(currentState = getState()) {
     activeSession: currentState.activeSession,
     prevSession: currentState.activeSession ? null : currentState.prevSession,
     nextSession: currentState.nextSession,
-    awaitingPublication: currentState.awaitingPublication,
     lapResults: Array.from(lapStateByCar, ([carNumber, car]) => ({
       carNumber,
       driverName: car.driverName,

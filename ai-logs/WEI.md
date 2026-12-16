@@ -129,5 +129,5 @@
 ## 22. Publish a roster from Front Desk
 
 - **Asked:** Let the receptionist publish a session, edit its roster, and publish the changes when ready.
-- **Kept:** Next Race and Race Control share the last published roster, and Race Control starts the version shown in the briefing.
-- **Changed or rejected:** Used the shorter button label **Publish** and reused the existing Front Desk form and Race Control heading to keep the interface changes small.
+- **Kept:** Next Race and Race Control use the last published roster, including when a race starts.
+- **Changed or rejected:** Used the **Publish** button and compared the saved draft to its published copy so edits do not need version numbers.

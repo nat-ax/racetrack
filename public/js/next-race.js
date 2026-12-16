@@ -10,12 +10,7 @@ const connectionStatus = document.getElementById("connection-status");
 renderNextRace(null, "Loading next race…");
 
 socket.on("race:state", (state) => {
-  renderNextRace(
-    state.nextSession,
-    state.awaitingPublication
-      ? "Waiting for Front Desk to publish"
-      : "No upcoming races",
-  );
+  renderNextRace(state.nextSession);
   paddockMessage.hidden =
     state.phase !== "idle" ||
     !state.nextSession ||
@@ -31,7 +26,7 @@ function handleConnectionLoss() {
   renderNextRace(null, "Loading next race…");
 }
 
-function renderNextRace(session, emptyLabel) {
+function renderNextRace(session, emptyLabel = "No upcoming races") {
   tableBody.replaceChildren();
   sessionName.textContent = session ? session.name : emptyLabel;
 

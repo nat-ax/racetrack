@@ -9,7 +9,6 @@ const raceTimer = document.getElementById("race-timer");
 const errorBanner = document.getElementById("rc-error");
 
 const emptyView = document.getElementById("empty-view");
-const emptyTitle = emptyView.querySelector("h2");
 const briefingView = document.getElementById("briefing-view");
 const controlsView = document.getElementById("controls-view");
 const finishView = document.getElementById("finish-view");
@@ -86,9 +85,6 @@ function render() {
     showView(briefingView);
     renderBriefing(state.nextSession);
   } else {
-    emptyTitle.textContent = state.awaitingPublication
-      ? "Waiting for Front Desk to publish"
-      : "No upcoming races";
     showView(emptyView);
   }
 }
@@ -107,7 +103,7 @@ startRaceBtn.addEventListener("click", () => {
   if (!staffSocket.connected || !state?.nextSession) return;
   staffSocket.emit(
     "race:start",
-    { sessionId: state.nextSession.id, revision: state.nextSession.revision },
+    { sessionId: state.nextSession.id },
     handleCommandReply,
   );
 });
