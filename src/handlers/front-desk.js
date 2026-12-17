@@ -21,9 +21,9 @@ export function registerFrontDeskHandlers(namespace) {
         const result =
           [...name].length > 14
             ? {
-                ok: false,
-                error: "Driver name must be 14 characters or fewer.",
-              }
+              ok: false,
+              error: "Driver name must be 14 characters or fewer.",
+            }
             : saveDriver(request, name);
         if (result.ok) {
           syncFrontDesk();
@@ -58,16 +58,30 @@ export function registerFrontDeskHandlers(namespace) {
       const session = upcomingSessions.find(
         (entry) => entry.id === request?.sessionId,
       );
-      if (session) {
-        session.published = { drivers: structuredClone(session.drivers) };
+
+      let result;
+
+      if (!session) {
+        result = {
+          ok: false,
+          error: "This session is no longer available.",
+        };
+      } else if (session.drivers.length === 0) {
+        result = {
+          ok: false,
+          error: "Cannot publish a session without drivers.",
+        };
+      } else {
+        session.published = {
+          drivers: structuredClone(session.drivers),
+        };
+
         syncScreens({ queueChanged: true });
+        result = { ok: true };
       }
+
       if (typeof acknowledge === "function") {
-        acknowledge(
-          session
-            ? { ok: true }
-            : { ok: false, error: "This session is no longer available." },
-        );
+        acknowledge(result);
       }
     });
     socket.on("sessions:remove", (sessionId) => {

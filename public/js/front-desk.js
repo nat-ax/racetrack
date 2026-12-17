@@ -26,7 +26,7 @@ publishButton.addEventListener("click", () => {
   if (!selectedSession || !staffSocket.connected || publishButton.disabled)
     return;
   const session = selectedSession;
-  publishButton.disabled = true;
+  publishButton.disabled = selectedSession.drivers.length === 0 || selectedSession.publishStatus === "Published";
   publishStatus.textContent = "Publishing…";
   staffSocket.emit(
     "sessions:publish",
@@ -195,6 +195,8 @@ function renderSessions(sessions) {
   if (sessions.length === 0) {
     selectedSession = null;
     driverEditor = null;
+    publishButton.disabled = true;
+    publishStatus.textContent = "";
     resetAddDriverForm();
     driverList.replaceChildren();
     driversHeading.textContent = "No upcoming sessions";
@@ -217,7 +219,7 @@ function renderDrivers(session) {
   }
   selectedSession = session;
   publishStatus.textContent = session.publishStatus;
-  publishButton.disabled = session.publishStatus === "Published";
+  publishButton.disabled = session.drivers.length === 0 || session.publishStatus === "Published";
 
   for (const button of sessionList.querySelectorAll(".fd-session-button")) {
     button.setAttribute("aria-pressed", button.value === String(session.id));

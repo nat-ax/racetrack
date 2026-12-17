@@ -142,7 +142,7 @@ export function getFrontDeskSessions() {
 
 export function getNextPublishedSession() {
   const next = upcomingSessions[0];
-  if (!next?.published) return null;
+  if (!next?.published?.drivers?.length) return null;
   return {
     id: next.id,
     name: next.name,
