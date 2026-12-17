@@ -1,4 +1,5 @@
 import { dirname } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import {
   accessSync,
   constants,
@@ -64,6 +65,12 @@ export function loadState() {
   try {
     saved = JSON.parse(raw);
     validateState(saved);
+    const publishedSessions = saved.upcomingSessions
+      .filter((session) => session.published != null)
+      .map((session) => ({ ...session, drivers: session.published.drivers }));
+    if (publishedSessions.length > 0) {
+      validateState({ ...saved, upcomingSessions: publishedSessions });
+    }
     laps = new Map(saved.lapStateByCar);
   } catch (error) {
     return `Invalid state file: ${stateFile} (${error.message})`;
@@ -121,20 +128,40 @@ export function saveState() {
   }
 }
 
+export function getFrontDeskSessions() {
+  return upcomingSessions.map(({ id, name, drivers, published }) => {
+    let publishStatus = "Draft";
+    if (published) {
+      publishStatus = isDeepStrictEqual(drivers, published.drivers)
+        ? "Published"
+        : "Unpublished changes";
+    }
+    return { id, name, drivers, publishStatus };
+  });
+}
+
+export function getNextPublishedSession() {
+  const next = upcomingSessions[0];
+  if (!next?.published?.drivers?.length) return null;
+  return {
+    id: next.id,
+    name: next.name,
+    drivers: structuredClone(next.published.drivers),
+  };
+}
+
 /**
  * Returns a safe copy of the current race state.
  * @returns {object} Current race state.
  */
 export function getState() {
   const copy = structuredClone(race);
-  const queueCopy = structuredClone(upcomingSessions);
 
   return {
     ...copy,
-    upcomingSessions: queueCopy,
     durationMs: duration,
     serverTime: Date.now(),
-    nextSession: queueCopy[0] ?? null,
+    nextSession: getNextPublishedSession(),
   };
 }
 

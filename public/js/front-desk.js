@@ -12,12 +12,35 @@ const addCarSelect = document.getElementById("add-driver-car");
 const driverError = document.getElementById("driver-error");
 const sessionFull = document.getElementById("session-full");
 const sessionLimitStatus = document.getElementById("session-limit-status");
+const publishButton = document.getElementById("publish-session");
+const publishStatus = document.getElementById("publish-status");
 let selectedSession = null;
 let driverEditor = null;
 let maxUpcomingSessions = null;
 let upcomingSessionCount = 0;
 addButton.addEventListener("click", () => {
   staffSocket.emit("sessions:create");
+});
+
+publishButton.addEventListener("click", () => {
+  if (!selectedSession || !staffSocket.connected || publishButton.disabled)
+    return;
+  const session = selectedSession;
+  publishButton.disabled =
+    selectedSession.drivers.length === 0 ||
+    selectedSession.publishStatus === "Published";
+  publishStatus.textContent = "Publishing…";
+  staffSocket.emit(
+    "sessions:publish",
+    { sessionId: session.id },
+    (err, result) => {
+      if (selectedSession === session && (err || !result?.ok)) {
+        publishStatus.textContent =
+          result?.error ?? "Publication not confirmed. Try again.";
+        publishButton.disabled = false;
+      }
+    },
+  );
 });
 
 const clearPendingAdd = bindDriverForm(
@@ -174,6 +197,8 @@ function renderSessions(sessions) {
   if (sessions.length === 0) {
     selectedSession = null;
     driverEditor = null;
+    publishButton.disabled = true;
+    publishStatus.textContent = "";
     resetAddDriverForm();
     driverList.replaceChildren();
     driversHeading.textContent = "No upcoming sessions";
@@ -195,6 +220,9 @@ function renderDrivers(session) {
     resetAddDriverForm();
   }
   selectedSession = session;
+  publishStatus.textContent = session.publishStatus;
+  publishButton.disabled =
+    session.drivers.length === 0 || session.publishStatus === "Published";
 
   for (const button of sessionList.querySelectorAll(".fd-session-button")) {
     button.setAttribute("aria-pressed", button.value === String(session.id));

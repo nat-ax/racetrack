@@ -125,3 +125,9 @@
 - **Asked:** Tell drivers when to confirm car numbers, show a chequered flag beside FINISH, and distinguish an empty session from a briefing.
 - **Kept:** Updated the paddock message, added the leaderboard flag, and made the briefing heading follow the current driver list.
 - **Changed or rejected:** Kept the queued session visible and editable so the receptionist can update assignments until the race starts.
+
+## 22. Publish a roster from Front Desk
+
+- **Asked:** Let the receptionist publish a session, edit its roster, and publish the changes when ready.
+- **Kept:** Next Race and Race Control use the last published roster, including when a race starts.
+- **Changed or rejected:** Used the **Publish** button and compared the saved draft to its published copy so edits do not need version numbers.

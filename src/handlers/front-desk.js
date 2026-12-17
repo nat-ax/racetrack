@@ -1,6 +1,11 @@
 import { getAvailableCarNumbers } from "../../public/js/car-numbers.js";
-import { syncScreens } from "../sockets.js";
-import { newId, upcomingSessions, MAX_UPCOMING_SESSIONS } from "../state.js";
+import { syncFrontDesk, syncScreens } from "../sockets.js";
+import {
+  getFrontDeskSessions,
+  newId,
+  upcomingSessions,
+  MAX_UPCOMING_SESSIONS,
+} from "../state.js";
 
 export function registerFrontDeskHandlers(namespace) {
   namespace.on("connection", (socket) => {
@@ -21,7 +26,7 @@ export function registerFrontDeskHandlers(namespace) {
               }
             : saveDriver(request, name);
         if (result.ok) {
-          syncScreens({ queueChanged: true });
+          syncFrontDesk();
         }
         if (typeof acknowledge === "function") {
           acknowledge(result);
@@ -29,7 +34,7 @@ export function registerFrontDeskHandlers(namespace) {
       });
     };
 
-    socket.emit("sessions:upcoming", upcomingSessions);
+    socket.emit("sessions:upcoming", getFrontDeskSessions());
     socket.emit("sessions:limit", MAX_UPCOMING_SESSIONS);
     socket.on("sessions:create", () => {
       if (upcomingSessions.length >= MAX_UPCOMING_SESSIONS) {
@@ -48,6 +53,36 @@ export function registerFrontDeskHandlers(namespace) {
       newId.session += 1;
 
       syncScreens({ queueChanged: true });
+    });
+    socket.on("sessions:publish", (request, acknowledge) => {
+      const session = upcomingSessions.find(
+        (entry) => entry.id === request?.sessionId,
+      );
+
+      let result;
+
+      if (!session) {
+        result = {
+          ok: false,
+          error: "This session is no longer available.",
+        };
+      } else if (session.drivers.length === 0) {
+        result = {
+          ok: false,
+          error: "Cannot publish a session without drivers.",
+        };
+      } else {
+        session.published = {
+          drivers: structuredClone(session.drivers),
+        };
+
+        syncScreens({ queueChanged: true });
+        result = { ok: true };
+      }
+
+      if (typeof acknowledge === "function") {
+        acknowledge(result);
+      }
     });
     socket.on("sessions:remove", (sessionId) => {
       const index = upcomingSessions.findIndex(
@@ -152,7 +187,7 @@ export function registerFrontDeskHandlers(namespace) {
         return;
       }
       session.drivers.splice(index, 1);
-      syncScreens({ queueChanged: true });
+      syncFrontDesk();
     });
   });
 }

@@ -2,6 +2,7 @@ import { syncScreens } from "../sockets.js";
 import {
   race,
   duration,
+  getNextPublishedSession,
   getState,
   lapStateByCar,
   upcomingSessions,
@@ -57,9 +58,9 @@ function startRace(sessionId) {
     return "A race is already in progress.";
   }
 
-  const nextSession = upcomingSessions[0];
+  const nextSession = getNextPublishedSession();
   if (!nextSession) {
-    return "No upcoming race session to start.";
+    return "No published race session to start.";
   }
   if (nextSession.id !== sessionId) {
     return "Invalid session ID.";
@@ -68,7 +69,8 @@ function startRace(sessionId) {
     return "At least one driver required to start the race.";
   }
 
-  race.activeSession = upcomingSessions.shift();
+  upcomingSessions.shift();
+  race.activeSession = nextSession;
 
   lapStateByCar.clear();
   for (const driver of race.activeSession.drivers) {
