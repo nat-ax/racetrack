@@ -21,9 +21,9 @@ export function registerFrontDeskHandlers(namespace) {
         const result =
           [...name].length > 14
             ? {
-              ok: false,
-              error: "Driver name must be 14 characters or fewer.",
-            }
+                ok: false,
+                error: "Driver name must be 14 characters or fewer.",
+              }
             : saveDriver(request, name);
         if (result.ok) {
           syncFrontDesk();
